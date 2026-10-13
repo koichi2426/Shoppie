@@ -60,6 +60,7 @@ from infrastructure.gateways.langgraph.hearing import (
     has_search_calls,
     hearing_node,
     route_after_llm,
+    search_instead_node,
     tool_choice_for_turn,
     tools_for_turn,
 )
@@ -305,6 +306,8 @@ class State(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
     # 検索せずに続けて聞き返した回数。検索したら 0 に戻す。
     hearing_count: int
+    # 早すぎる質問を取り消したとき、次の llm_agent で検索を必須にする。
+    force_search: bool
 
 # ----------------------------
 # Claudeにプロンプトと履歴を渡すノード
@@ -314,16 +317,17 @@ def llm_node(state: State, config: RunnableConfig):
         MessagesPlaceholder(variable_name="messages"),
     ])
     hearing_count = state.get("hearing_count") or 0
+    force_search = bool(state.get("force_search"))
     agent = prompt | llm.bind_tools(
-        tools_for_turn(SHOPPING_TOOLS, hearing_count),
-        tool_choice=tool_choice_for_turn(hearing_count),
+        tools_for_turn(SHOPPING_TOOLS, hearing_count, force_search),
+        tool_choice=tool_choice_for_turn(hearing_count, force_search),
     )
     thread_id = config.get("configurable", {}).get("thread_id", "unknown")
     llm_messages = messages_for_llm(state.get("messages", []))
     log_llm_context(thread_id, llm_messages)
     result = drop_ask_when_searching(agent.invoke({"messages": llm_messages}))
     if has_search_calls(result):
-        return {"messages": result, "hearing_count": 0}
+        return {"messages": result, "hearing_count": 0, "force_search": False}
     return {"messages": result}
 
 
@@ -451,13 +455,16 @@ def build_graph():
     graph.add_node("llm_agent", llm_node)
     graph.add_node("tool", tool_node)
     graph.add_node("hearing", hearing_node)
+    graph.add_node("search_instead", search_instead_node)
     graph.add_edge(START, "llm_agent")
     graph.add_conditional_edges("llm_agent", route_after_llm, {
         "tools": "tool",
         "hearing": "hearing",
+        "search_instead": "search_instead",
         END: END,
     })
     graph.add_edge("hearing", END)
+    graph.add_edge("search_instead", "llm_agent")
     graph.add_conditional_edges("tool", route_after_tool, {
         "llm_agent": "llm_agent",
         END: END,
@@ -550,6 +557,9 @@ async def run_agent(user_input: str, thread_id: str = "default") -> dict:
                         len(tool_calls),
                         truncate(getattr(last, "content", "") or ""),
                     )
+
+            if "search_instead" in event:
+                logger.info("hearing skipped thread_id=%s reason=item_and_condition_known", thread_id)
 
             if "hearing" in event:
                 messages = normalize_messages(event["hearing"].get("messages", []))

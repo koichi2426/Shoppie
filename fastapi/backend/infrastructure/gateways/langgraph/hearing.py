@@ -3,10 +3,16 @@
 聞き返しを LLM の自由文に任せると、質問したのか雑談したのかをグラフ側で区別できず、
 質問が続きすぎて検索に進まない状態を止められない。そこで質問を専用ツールの呼び出しとして
 出させ、グラフの hearing ノードで往復を終える。続けて聞ける回数はグラフ側で数え、
-上限に達したら質問ツールを外して検索に進ませる。
+上限に達したら検索を必須にする。
+
+「品目と条件が分かっていれば聞かずに検索する」という判断も、プロンプトの指示だけでは
+守られなかった(実測で具体的な発話の 3 分の 1 で聞き返した)。そこで質問ツールに、
+品目とユーザーがすでに伝えたことを記録させ、聞いてよいかはグラフが決める。
 """
 
-from langchain_core.messages import AIMessage
+from typing import Literal
+
+from langchain_core.messages import AIMessage, RemoveMessage
 from langchain_core.tools import tool
 from langgraph.graph import END
 from pydantic import BaseModel, Field
@@ -17,7 +23,22 @@ ASK_TOOL_NAME = "ask_shopper_preference"
 MAX_HEARING_QUESTIONS = 2
 
 
+KnownAspect = Literal["用途", "使う人", "予算", "こだわり", "対応機種", "おまかせ"]
+
+
 class AskShopperPreferenceInput(BaseModel):
+    # 質問より先に置き、何が分かっているかを書いてから質問を考えさせる。
+    item: str = Field(
+        "",
+        description="何を買うかが決まっていれば、その品目(例: イヤホン、マグカップ)。決まっていなければ空文字。",
+    )
+    known: list[KnownAspect] = Field(
+        default_factory=list,
+        description=(
+            "会話全体でユーザーがすでに伝えたこと。"
+            "おまかせ: 「とりあえず」「おまかせ」「何でもいい」と言われた。"
+        ),
+    )
     question: str = Field(
         ...,
         description=(
@@ -28,26 +49,30 @@ class AskShopperPreferenceInput(BaseModel):
 
 
 @tool(ASK_TOOL_NAME, args_schema=AskShopperPreferenceInput)
-def ask_shopper_preference_tool(question: str) -> str:
+def ask_shopper_preference_tool(question: str, item: str = "", known: list[str] | None = None) -> str:
     """欲しいものが曖昧で、検索の前に聞き取りが必要なときに、ユーザーへ質問を1つだけする。商品検索ツールと同時に呼ばない。"""
     # 実行はしない。llm_agent の後で hearing ノードへ分岐し、質問を返答として返す。
     return question
 
 
-def tools_for_turn(search_tools: list, hearing_count: int) -> list:
-    """続けて聞き返した回数が上限に達したら、質問ツールを渡さず検索させる。"""
-    if hearing_count >= MAX_HEARING_QUESTIONS:
+def must_search(hearing_count: int, force_search: bool = False) -> bool:
+    return force_search or hearing_count >= MAX_HEARING_QUESTIONS
+
+
+def tools_for_turn(search_tools: list, hearing_count: int, force_search: bool = False) -> list:
+    """検索しなければならない往復では、質問ツールを渡さない。"""
+    if must_search(hearing_count, force_search):
         return list(search_tools)
     return [*search_tools, ask_shopper_preference_tool]
 
 
-def tool_choice_for_turn(hearing_count: int) -> str | None:
-    """上限に達したら、質問ツールを外すだけでなくツールの呼び出しを必須にする。
+def tool_choice_for_turn(hearing_count: int, force_search: bool = False) -> str | None:
+    """検索しなければならない往復では、質問ツールを外すだけでなくツールの呼び出しを必須にする。
 
     質問ツールを外しても、モデルは文章で聞き返し続けることがある(実測で確認)。
     ツールを必須にすれば、残っている検索ツールのどれかを必ず呼ぶ。
     """
-    if hearing_count >= MAX_HEARING_QUESTIONS:
+    if must_search(hearing_count, force_search):
         return "any"
     return None
 
@@ -99,8 +124,34 @@ def route_after_llm(state) -> str:
     if not (getattr(last, "tool_calls", None) or []):
         return END
     if _ask_calls(last) and not has_search_calls(last):
+        if question_is_premature(last):
+            return "search_instead"
         return "hearing"
     return "tools"
+
+
+def _ask_args(message) -> dict:
+    for call in _ask_calls(message):
+        args = call.get("args", {}) if isinstance(call, dict) else getattr(call, "args", {})
+        return args or {}
+    return {}
+
+
+def question_is_premature(message) -> bool:
+    """品目が決まっていて、ほかに1つでも分かっていることがあれば、聞く前に検索して見せる。
+
+    細かい条件(年齢・容量・予算など)は、商品を見せた後の返答で聞く。
+    """
+    args = _ask_args(message)
+    item = str(args.get("item") or "").strip()
+    known = args.get("known") or []
+    return bool(item) and bool(known)
+
+
+def search_instead_node(state) -> dict:
+    """早すぎる質問を履歴から消し、次の llm_agent で検索を必須にする。"""
+    last = state.get("messages", [])[-1]
+    return {"messages": [RemoveMessage(id=last.id)], "force_search": True}
 
 
 def _text_content(message) -> str:
@@ -115,12 +166,8 @@ def _text_content(message) -> str:
 
 
 def hearing_question(message) -> str:
-    for call in _ask_calls(message):
-        args = call.get("args", {}) if isinstance(call, dict) else getattr(call, "args", {})
-        question = str((args or {}).get("question", "")).strip()
-        if question:
-            return question
-    return _text_content(message).strip()
+    question = str(_ask_args(message).get("question", "")).strip()
+    return question or _text_content(message).strip()
 
 
 def hearing_node(state) -> dict:

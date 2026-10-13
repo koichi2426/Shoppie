@@ -12,7 +12,9 @@ from infrastructure.gateways.langgraph.hearing import (
     drop_ask_when_searching,
     has_search_calls,
     hearing_node,
+    question_is_premature,
     route_after_llm,
+    search_instead_node,
     tool_choice_for_turn,
     tools_for_turn,
 )
@@ -21,13 +23,14 @@ from infrastructure.gateways.langgraph.tool_result_summary import messages_for_l
 SEARCH_TOOL = "search_yahoo_products_with_filters_tool"
 
 
-def _ask(question: str, message_id: str = "ai-ask") -> AIMessage:
+def _ask(question: str, message_id: str = "ai-ask", item: str = "", known: list | None = None) -> AIMessage:
+    args = {"item": item, "known": known or [], "question": question}
     return AIMessage(
         content=[
             {"type": "text", "text": "聞いてみるね"},
-            {"type": "tool_use", "id": "call-ask", "name": ASK_TOOL_NAME, "input": {"question": question}},
+            {"type": "tool_use", "id": "call-ask", "name": ASK_TOOL_NAME, "input": args},
         ],
-        tool_calls=[{"id": "call-ask", "name": ASK_TOOL_NAME, "args": {"question": question}}],
+        tool_calls=[{"id": "call-ask", "name": ASK_TOOL_NAME, "args": args}],
         id=message_id,
     )
 
@@ -47,9 +50,26 @@ def test_tools_for_turn_removes_ask_tool_at_limit():
     assert tools_for_turn(search_tools, MAX_HEARING_QUESTIONS) == search_tools
 
 
-def test_tool_choice_requires_search_at_limit():
+def test_tool_choice_requires_search_at_limit_or_when_forced():
     assert tool_choice_for_turn(MAX_HEARING_QUESTIONS - 1) is None
     assert tool_choice_for_turn(MAX_HEARING_QUESTIONS) == "any"
+    assert tool_choice_for_turn(0, force_search=True) == "any"
+    assert ask_shopper_preference_tool not in tools_for_turn(["yahoo"], 0, force_search=True)
+
+
+def test_question_is_premature_only_when_item_and_condition_known():
+    assert not question_is_premature(_ask("誰に贈る？"))
+    assert not question_is_premature(_ask("何に使う？", item="イヤホン"))
+    assert not question_is_premature(_ask("何を買う？", known=["使う人"]))
+    assert question_is_premature(_ask("何歳？", item="自転車ヘルメット", known=["使う人"]))
+    assert route_after_llm({"messages": [_ask("何歳？", item="ヘルメット", known=["使う人"])]}) == "search_instead"
+
+
+def test_search_instead_removes_question_and_forces_search():
+    result = search_instead_node({"messages": [HumanMessage(content="子ども用ヘルメット"), _ask("何歳？", "ai-x")]})
+
+    assert result["force_search"] is True
+    assert result["messages"][0].id == "ai-x"
 
 
 def test_route_after_llm_separates_question_search_and_reply():
@@ -115,12 +135,13 @@ class _ScriptedLLM:
 
     def __call__(self, state):
         hearing_count = state.get("hearing_count") or 0
-        tools = tools_for_turn(["search"], hearing_count)
+        force_search = bool(state.get("force_search"))
+        tools = tools_for_turn(["search"], hearing_count, force_search)
         self.bound_tool_names.append([getattr(tool, "name", tool) for tool in tools])
-        self.tool_choices.append(tool_choice_for_turn(hearing_count))
+        self.tool_choices.append(tool_choice_for_turn(hearing_count, force_search))
         result = drop_ask_when_searching(self.replies.pop(0))
         if has_search_calls(result):
-            return {"messages": result, "hearing_count": 0}
+            return {"messages": result, "hearing_count": 0, "force_search": False}
         return {"messages": result}
 
 
@@ -131,6 +152,7 @@ def _graph(llm):
     class State(TypedDict):
         messages: Annotated[list[AnyMessage], add_messages]
         hearing_count: int
+        force_search: bool
 
     def tool(state):
         call_id = state["messages"][-1].tool_calls[0]["id"]
@@ -140,10 +162,16 @@ def _graph(llm):
     graph.add_node("llm_agent", llm)
     graph.add_node("tool", tool)
     graph.add_node("hearing", hearing_node)
+    graph.add_node("search_instead", search_instead_node)
     graph.add_edge(START, "llm_agent")
-    graph.add_conditional_edges("llm_agent", route_after_llm, {"tools": "tool", "hearing": "hearing", END: END})
+    graph.add_conditional_edges(
+        "llm_agent",
+        route_after_llm,
+        {"tools": "tool", "hearing": "hearing", "search_instead": "search_instead", END: END},
+    )
     graph.add_edge("tool", "llm_agent")
     graph.add_edge("hearing", END)
+    graph.add_edge("search_instead", "llm_agent")
     return graph.compile(checkpointer=MemorySaver())
 
 
@@ -177,3 +205,22 @@ def test_graph_stops_asking_after_limit_and_resets_after_search():
         for message in stored
         for call in (getattr(message, "tool_calls", None) or [])
     )
+
+
+def test_graph_searches_instead_of_premature_question():
+    llm = _ScriptedLLM([
+        _ask("何歳くらい？", "ai-early", item="自転車ヘルメット", known=["使う人"]),
+        _search("call-1"),
+        AIMessage(content="見つけたよ！何歳くらいの子かな？"),
+    ])
+    app = _graph(llm)
+    config = {"configurable": {"thread_id": "t"}}
+
+    events = list(app.stream({"messages": [HumanMessage(content="子ども用の自転車ヘルメット")]}, config))
+
+    assert [next(iter(event)) for event in events] == ["llm_agent", "search_instead", "llm_agent", "tool", "llm_agent"]
+    assert llm.tool_choices == [None, "any", None]
+    assert extract_assistant_message({"complete_raw_events": events}) == "見つけたよ！何歳くらいの子かな？"
+    values = app.get_state(config).values
+    assert values["force_search"] is False
+    assert not any(message.id == "ai-early" for message in values["messages"])
