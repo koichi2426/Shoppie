@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>曖昧な発話には聞き返し、具体的な発話にはすぐ検索させられるか — 実験レポート</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #172b3a;
+  --muted: #586b79;
+  --line: #dce4e9;
+  --accent: #176b69;
+  --paper: #ffffff;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: #f4f7f8;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", Meiryo, sans-serif;
+  font-size: 16px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: #104c4a; }
+a:focus-visible, .table-scroll:focus-visible { outline: 3px solid #55aaa5; outline-offset: 4px; }
+.skip-link { position: absolute; top: -100px; left: 1rem; background: white; padding: .5rem 1rem; }
+.skip-link:focus { top: 1rem; }
+.page { max-width: 1200px; margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+.page-header { border-bottom: 1px solid var(--line); margin-bottom: 2rem; padding-bottom: 1rem; }
+.eyebrow { margin: 0 0 .3rem; font-size: .75rem; color: var(--muted); letter-spacing: .12em; }
+.page-header p:last-child { margin: 0; font-size: .88rem; color: var(--muted); }
+.layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 2rem; align-items: start; }
+.toc { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; font-size: .83rem; }
+.toc h2 { margin: 0 0 .6rem; font-size: .85rem; }
+.toc ul { list-style: none; padding: 0; margin: 0; }
+.toc li { margin: 0 0 .4rem; line-height: 1.6; }
+.toc .nested { padding-left: .9rem; font-size: .78rem; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--accent); text-decoration: underline; }
+article { min-width: 0; background: var(--paper); padding: 2rem 2.5rem; border: 1px solid var(--line); border-radius: 8px; }
+h1 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.5; letter-spacing: .01em; margin: 0 0 1.25rem; }
+article h2 { font-size: 1.35rem; line-height: 1.5; margin: 2.5rem 0 1rem; padding-bottom: .4rem; border-bottom: 2px solid var(--line); }
+article h3 { font-size: 1.08rem; margin: 1.8rem 0 .8rem; line-height: 1.6; }
+article h4, article h5, article h6 { margin: 1.5rem 0 .6rem; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.4rem; margin: 0 0 1.2rem; }
+li { margin-bottom: .5rem; }
+li > p { margin-bottom: .5rem; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86em; padding: .1em .3em; background: #edf2f5; border-radius: 3px; }
+pre { padding: 1rem; background: #edf2f5; border: 1px solid var(--line); border-radius: 5px; overflow-x: auto; line-height: 1.6; }
+pre code { padding: 0; background: none; overflow-wrap: normal; white-space: pre; }
+.table-scroll { max-width: 100%; overflow-x: auto; margin: 1.4rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: .83rem; line-height: 1.7; }
+th, td { padding: .65rem .75rem; text-align: left; vertical-align: top; border: 1px solid var(--line); }
+th { background: #eaf2f3; font-weight: 600; }
+tbody tr:nth-child(even) { background: #f8fafb; }
+td code { word-break: break-all; }
+img { display: block; max-width: 100%; height: auto; margin: 1.5rem auto; }
+blockquote { border-left: 4px solid var(--accent); padding: .6rem 1rem; margin: 1rem 0; background: #f2f7f7; }
+blockquote p:last-child { margin-bottom: 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+.page-footer { margin-top: 1.5rem; color: var(--muted); font-size: .78rem; }
+@media (max-width: 900px) {
+  .page { padding: 1.5rem 1rem 2rem; }
+  .layout { display: block; }
+  .toc { position: static; max-height: none; margin-bottom: 1.5rem; padding: 1rem; background: #eaf2f3; border-radius: 5px; }
+  .toc ul { columns: 2; column-gap: 1.5rem; }
+  .toc li { break-inside: avoid; }
+  article { padding: 1.5rem; }
+}
+@media (max-width: 520px) {
+  body { font-size: 15px; }
+  article { padding: 1.1rem; }
+  .toc ul { columns: 1; }
+  th, td { min-width: 6rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  @page { size: A4; margin: 15mm; }
+  body { background: white; font-size: 10pt; line-height: 1.7; }
+  .page { max-width: none; margin: 0; padding: 0; }
+  .layout { display: block; }
+  .toc, .skip-link { display: none; }
+  .page-header { margin-bottom: 1rem; }
+  article { padding: 0; border: 0; border-radius: 0; }
+  h1 { font-size: 18pt; }
+  article h2 { font-size: 14pt; }
+  article h3 { font-size: 11pt; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  img, pre, tr { break-inside: avoid; }
+  .table-scroll { overflow: visible; }
+  table { font-size: 8pt; }
+  th, td { padding: .35rem .45rem; }
+  thead { display: table-header-group; }
+  pre { white-space: pre-wrap; }
+  pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  a { color: var(--ink); }
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#report">本文へ移動</a>
+  <div class="page">
+    <header class="page-header">
+      <p class="eyebrow">SHOPPIE / EXPERIMENT REPORT</p>
+      <p>実験レポート · <a href="20261013_agent-hearing.md">Markdown 正本を読む</a></p>
+    </header>
+    <div class="layout">
+      <nav class="toc" aria-label="目次">
+        <h2>目次</h2>
+        <ul>
+<li class="section"><a href="#section-結論">結論</a></li>
+<li class="section"><a href="#section-なぜ測ったか">なぜ測ったか</a></li>
+<li class="section"><a href="#section-条件">条件</a></li>
+<li class="section"><a href="#section-結果">結果</a></li>
+<li class="nested"><a href="#section-1-往復目の判断">1 往復目の判断</a></li>
+<li class="nested"><a href="#section-回ごとに見つかったこと">回ごとに見つかったこと</a></li>
+<li class="nested"><a href="#section-会話の通し-回13-fresh2-の実行時">会話の通し(回13、fresh2 の実行時)</a></li>
+<li class="section"><a href="#section-分かったこと-言えないこと">分かったこと・言えないこと</a></li>
+<li class="section"><a href="#section-だから次">だから次</a></li>
+<li class="section"><a href="#section-使ったデータ">使ったデータ</a></li>
+        </ul>
+      </nav>
+      <article id="report">
+<h1 id="section-曖昧な発話には聞き返し-具体的な発話にはすぐ検索させられるか">曖昧な発話には聞き返し、具体的な発話にはすぐ検索させられるか</h1>
+<ul>
+<li>日付: 2026-10-13</li>
+<li>記録: <a href="../trials/0015-KEY-ambiguous-shopper.md">T-0015</a> 回10・11・12・13、<a href="../trials/0006-KEY-agent-tool-routing.md">T-0006</a> 回7</li>
+<li>実行: Claude</li>
+<li>HTML版: <a href="20261013_agent-hearing.html">同名のHTML</a></li>
+</ul>
+<h2 id="section-結論">結論</h2>
+<p>曖昧な発話への聞き返しは、最後の構成(<code>e3c843a</code>)で 3 つの発話セットとも 63/63 回になった。変更前は 50/63 回で、残りは聞き返さずに検索するか、質問を何個も並べた長文で返していた。
+具体的な発話をすぐ検索したのは 44/63 回(変更前 63/63 回)で、19 回は細かい条件を 1 つ聞き返した。そのうち 18 回はモデルが「すでに分かっていること」を空で記録しており、うち 17 回は「子ども用の自転車ヘルメット」「小学生向けの英語の絵本」のような「〇〇用・〇〇向けの品目」だった。
+会話の通し 3 本では、聞き返しが 2 回で止まって検索に進み、品目と用途がそろった時点で質問を取り消して検索した。その後の「この中で一番安いのは？」には、再検索せずに直前の結果で答えた。</p>
+<h2 id="section-なぜ測ったか">なぜ測ったか</h2>
+<p>変更前のプロンプトは「商品名が分かればすぐ検索」「聞き返し禁止(モール)」を中心にしており、欲しいものが曖昧な人から条件を聞き取る経路がなかった(<a href="../trials/0015-KEY-ambiguous-shopper.md">T-0015</a> 回5)。
+聞き返しを足すと、具体的な発話まで聞き返して会話が進まなくなるおそれがある。そこで、曖昧な発話では聞き返し、具体的な発話ではすぐ検索する、の両方を同じ発話の一覧で数え、変更前と比べた。</p>
+<p>仮説は次のとおり。</p>
+<ul>
+<li>聞き返し専用のツールとグラフの上限を足せば、曖昧な発話では 1 点だけ聞き返すようになる</li>
+<li>「品目と条件が分かっていれば聞かない」はプロンプトで指示できる(回11 で否定された)</li>
+</ul>
+<h2 id="section-条件">条件</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>項目</th>
+  <th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>コミット</td>
+  <td>変更前は <code>e223f18</code>(<code>origin/main</code>)。変更後は回ごとに <code>ba9a57c</code>(回10)、<code>6a2f5d3</code>(回11)、<code>f52d8de</code>(回12)、<code>e3c843a</code>(回13)。計測スクリプトは同じ PR の <code>fastapi/backend/scripts/experiment_hearing.py</code></td>
+</tr>
+<tr>
+  <td>モデル・<code>max_tokens</code></td>
+  <td><code>us.anthropic.claude-haiku-4-5-20251001-v1:0</code>、<code>temperature=0.7</code>、<code>max_tokens=256</code>(本番と同じ)</td>
+</tr>
+<tr>
+  <td>発話</td>
+  <td>1 セット 14 発話(曖昧 7・具体 7)。<code>pilot</code>・<code>heldout</code>・<code>fresh</code>・<code>fresh2</code> の 4 セット。<code>pilot</code> はプロンプトの例文と重なる発話を含む。それ以外はプロンプトに出てこない発話</td>
+</tr>
+<tr>
+  <td>判定の正解</td>
+  <td>この変更で狙った振る舞い。曖昧(品目が決まっていない、または品目だけで用途・使う人・予算・こだわりが何も分からない)なら聞き返す、それ以外はすぐ検索する。発話ごとの正解はスクリプトの <code>UTTERANCE_SETS</code> にある</td>
+</tr>
+<tr>
+  <td>判定の方法</td>
+  <td>1 往復目の Bedrock の応答だけを見る(モール API は呼ばない)。検索ツールを呼べば「検索」。質問ツールを呼ぶか、ツールなしで「？」を含む文なら「聞き返し」。それ以外は「その他」。変更後はグラフと同じツール指定と、早すぎる質問の取り消し(検索を必須にした 2 回目の呼び出し)まで再現する</td>
+</tr>
+<tr>
+  <td>回数</td>
+  <td>各発話を変更前・変更後で 3 回ずつ(pilot は 1 回)</td>
+</tr>
+<tr>
+  <td>会話の通し</td>
+  <td>実際のグラフ(Yahoo・楽天・Amazon の検索を含む)に、決めた発話を順に流した。会話は 2〜3 本</td>
+</tr>
+<tr>
+  <td>会話の保存先</td>
+  <td>プロセス内の <code>MemorySaver</code>。<code>DATABASE_URL</code> などを外し、本番の会話履歴・反応のデータベースには書いていない</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-結果">結果</h2>
+<h3 id="section-1-往復目の判断">1 往復目の判断</h3>
+<p>「聞き返し」は曖昧な 7 発話で聞き返した回数、「検索」は具体的な 7 発話ですぐ検索した回数。「取り消し」は、早すぎる質問を取り消して検索させた回数。時間・トークンは 1 往復目(取り消したときは 2 回の呼び出しの合計)の中央値。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>回</th>
+  <th>セット</th>
+  <th>構成</th>
+  <th>聞き返し</th>
+  <th>検索</th>
+  <th>取り消し</th>
+  <th>時間 ms</th>
+  <th>入力トークン</th>
+  <th>出力トークン</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>回10(pilot)</td>
+  <td>pilot</td>
+  <td>変更前</td>
+  <td>4/7</td>
+  <td>7/7</td>
+  <td>—</td>
+  <td>2053</td>
+  <td>5291</td>
+  <td>217</td>
+</tr>
+<tr>
+  <td>回10(pilot)</td>
+  <td>pilot</td>
+  <td>変更後</td>
+  <td>7/7</td>
+  <td>5/7</td>
+  <td>—</td>
+  <td>2322</td>
+  <td>6573</td>
+  <td>220</td>
+</tr>
+<tr>
+  <td>回10</td>
+  <td>heldout</td>
+  <td>変更前</td>
+  <td>14/21</td>
+  <td>21/21</td>
+  <td>—</td>
+  <td>2100</td>
+  <td>5292</td>
+  <td>233</td>
+</tr>
+<tr>
+  <td>回10</td>
+  <td>heldout</td>
+  <td>変更後</td>
+  <td>21/21</td>
+  <td>14/21</td>
+  <td>—</td>
+  <td>2216</td>
+  <td>6660</td>
+  <td>205</td>
+</tr>
+<tr>
+  <td>回11</td>
+  <td>heldout</td>
+  <td>変更前</td>
+  <td>13/21</td>
+  <td>21/21</td>
+  <td>—</td>
+  <td>2095</td>
+  <td>5292</td>
+  <td>242</td>
+</tr>
+<tr>
+  <td>回11</td>
+  <td>heldout</td>
+  <td>変更後</td>
+  <td>21/21</td>
+  <td>13/21</td>
+  <td>—</td>
+  <td>2157</td>
+  <td>6691</td>
+  <td>194</td>
+</tr>
+<tr>
+  <td>回11</td>
+  <td>fresh</td>
+  <td>変更前</td>
+  <td>17/21</td>
+  <td>21/21</td>
+  <td>—</td>
+  <td>2171</td>
+  <td>5291</td>
+  <td>236</td>
+</tr>
+<tr>
+  <td>回11</td>
+  <td>fresh</td>
+  <td>変更後</td>
+  <td>21/21</td>
+  <td>14/21</td>
+  <td>—</td>
+  <td>2175</td>
+  <td>6690</td>
+  <td>203</td>
+</tr>
+<tr>
+  <td>回12</td>
+  <td>heldout</td>
+  <td>変更前</td>
+  <td>14/21</td>
+  <td>21/21</td>
+  <td>—</td>
+  <td>2098</td>
+  <td>5292</td>
+  <td>233</td>
+</tr>
+<tr>
+  <td>回12</td>
+  <td>heldout</td>
+  <td>変更後</td>
+  <td>18/21</td>
+  <td>18/21</td>
+  <td>10</td>
+  <td>2632</td>
+  <td>7233</td>
+  <td>248</td>
+</tr>
+<tr>
+  <td>回12</td>
+  <td>fresh</td>
+  <td>変更前</td>
+  <td>18/21</td>
+  <td>21/21</td>
+  <td>—</td>
+  <td>2126</td>
+  <td>5291</td>
+  <td>215</td>
+</tr>
+<tr>
+  <td>回12</td>
+  <td>fresh</td>
+  <td>変更後</td>
+  <td>20/21</td>
+  <td>18/21</td>
+  <td>13</td>
+  <td>2741</td>
+  <td>7233</td>
+  <td>256</td>
+</tr>
+<tr>
+  <td>回13</td>
+  <td>heldout</td>
+  <td>変更前</td>
+  <td>17/21</td>
+  <td>21/21</td>
+  <td>—</td>
+  <td>2146</td>
+  <td>5292</td>
+  <td>234</td>
+</tr>
+<tr>
+  <td>回13</td>
+  <td>heldout</td>
+  <td>変更後</td>
+  <td>21/21</td>
+  <td>16/21</td>
+  <td>1</td>
+  <td>1888</td>
+  <td>7245</td>
+  <td>133</td>
+</tr>
+<tr>
+  <td>回13</td>
+  <td>fresh</td>
+  <td>変更前</td>
+  <td>14/21</td>
+  <td>21/21</td>
+  <td>—</td>
+  <td>2097</td>
+  <td>5291</td>
+  <td>242</td>
+</tr>
+<tr>
+  <td>回13</td>
+  <td>fresh</td>
+  <td>変更後</td>
+  <td>21/21</td>
+  <td>14/21</td>
+  <td>2</td>
+  <td>1752</td>
+  <td>7243</td>
+  <td>117</td>
+</tr>
+<tr>
+  <td>回13</td>
+  <td>fresh2</td>
+  <td>変更前</td>
+  <td>19/21</td>
+  <td>21/21</td>
+  <td>—</td>
+  <td>2200</td>
+  <td>5292</td>
+  <td>225</td>
+</tr>
+<tr>
+  <td>回13</td>
+  <td>fresh2</td>
+  <td>変更後</td>
+  <td>21/21</td>
+  <td>14/21</td>
+  <td>4</td>
+  <td>1792</td>
+  <td>7244</td>
+  <td>115</td>
+</tr>
+</tbody>
+</table></div>
+<p>変更前の「聞き返し」には、質問を 3〜5 個並べた箇条書きの長文も含む(例:「一人暮らしを始めるんだけど何がいる？」に、寝具・家電などの分類を並べて返した)。「？」を含まない長文は「その他」に数えた。</p>
+<h3 id="section-回ごとに見つかったこと">回ごとに見つかったこと</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>回</th>
+  <th>変更</th>
+  <th>見つかったこと</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>10</td>
+  <td>質問ツール <code>ask_shopper_preference</code> と <code>hearing</code> ノード。続けて聞くのは 2 回まで(上限で質問ツールを外す)。プロンプトに聞き方を追加</td>
+  <td>pilot で質問が敬語(「〜ですか？」)になり、具体的な 2 発話でも聞き返した。口調の指示を足して heldout で測ると、具体的な発話の 7/21 回で聞き返した。会話の通しでは、上限で質問ツールを外しても 3 往復目に文章で聞き返し、商品が出なかった</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td>上限の往復で <code>tool_choice=any</code>。プロンプトに「品目と条件が 1 つでも分かれば細かい条件は検索後に聞く」を追加</td>
+  <td>上限の往復は検索に進んだ。具体的な発話の聞き返しは 8/21・7/21 回で、プロンプトの追加は効かなかった</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td>質問ツールに <code>item</code>(品目)と <code>known</code>(すでに分かっていること)を記録させ、両方そろえば <code>search_instead</code> ノードで質問を消して検索を必須にする</td>
+  <td>具体的な発話の検索は 18/21 回に上がった。一方で、検索ツールだけを渡して検索を必須にしても、プロンプトに名前のある質問ツールを呼んだ(7 回)。<code>known</code> に列挙の外の値(「何でもいい」)や、言われていない「おまかせ」が入った。会話の通しでは文章での聞き返しが数えられず、3 往復しても商品が出なかった</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td>最初の検索までは質問か検索のツール呼び出しを必須にする。検索を必須にする往復では入力に「質問せず検索して」を足し、取り消しを繰り返さない。<code>known</code> は決めた 5 項目だけ数える</td>
+  <td>曖昧な発話は 3 セットとも 21/21 回で聞き返した。会話の通し 3 本は狙いどおりに進んだ(下表)。具体的な発話の聞き返しは 5/21・7/21・7/21 回に戻った。取りこぼした 19 回中 18 回は <code>known</code> が空だった</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="section-会話の通し-回13-fresh2-の実行時">会話の通し(回13、<code>fresh2</code> の実行時)</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>会話</th>
+  <th>発話</th>
+  <th>通ったノード</th>
+  <th>商品数</th>
+  <th>返答(抜粋)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>プレゼント探してる</td>
+  <td>llm_agent → hearing</td>
+  <td>0</td>
+  <td>誰へのプレゼント？それともどんなシーン用かな？</td>
+</tr>
+<tr>
+  <td>1</td>
+  <td>母に</td>
+  <td>llm_agent → hearing</td>
+  <td>0</td>
+  <td>美容・コスメ、食べ物・飲み物、日用雑貨のどれか…</td>
+</tr>
+<tr>
+  <td>1</td>
+  <td>3000円くらいで</td>
+  <td>llm_agent → tool → llm_agent</td>
+  <td>41</td>
+  <td>いろいろ見つけたよ！…美容や健康に興味ある？</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>イヤホン欲しい</td>
+  <td>llm_agent → hearing</td>
+  <td>0</td>
+  <td>イヤホンは何に使う予定かな？通勤・スポーツ・ゲーム…</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>通勤で使う</td>
+  <td>llm_agent → search_instead → llm_agent → tool → llm_agent</td>
+  <td>41</td>
+  <td>いくつか見つけたよ！…ノイズキャンセリング…必要ない感じ？</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>ノイキャン付きがいい</td>
+  <td>llm_agent → tool → llm_agent</td>
+  <td>41</td>
+  <td>…予算ってどのくらいまで大丈夫？</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>この中で一番安いのは？</td>
+  <td>llm_agent</td>
+  <td>0</td>
+  <td>楽天の1,000円のやつが一番安いね！…</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>子ども用の自転車ヘルメット</td>
+  <td>llm_agent → hearing</td>
+  <td>0</td>
+  <td>お子さんは何歳くらい…</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>5歳</td>
+  <td>llm_agent → search_instead → llm_agent → tool → llm_agent</td>
+  <td>41</td>
+  <td>見つけたよ！5歳向けのヘルメット…</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>この中でレビューが多いのは？</td>
+  <td>llm_agent</td>
+  <td>0</td>
+  <td>レビュー件数が一番多いのは…853件だよ！</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-分かったこと-言えないこと">分かったこと・言えないこと</h2>
+<ul>
+<li>「聞くか検索するか」をプロンプトの文章だけで指示しても、Haiku 4.5 は細かい条件まで聞き返した(回11)。判断を「何が分かっているかの記録」と「聞いてよいかの規則」に分け、規則をグラフに置くと効いた(回12)</li>
+<li>ツールを外しても、モデルは文章で聞き返したり、プロンプトに名前のある外したツールを呼んだりした(回10・12)。グラフで回数を数えるには、質問を必ずツールとして出させる必要があった(回13)</li>
+<li>回13 で最初の往復にツール呼び出しを必須にすると、具体的な発話を聞き返す回数が回12 より増えた。取りこぼし 19 回中 17 回は「〇〇用・〇〇向けの品目」で、モデルが用途・使う人を <code>known</code> に記録しなかった。この場合も次の往復で品目と条件がそろい、取り消しが働くため、余計な質問は 1 回で済む(会話 3)</li>
+<li>1 往復目の入力トークンは 5,292 → 約 7,244(+37%)に増えた。プロンプトと質問ツールの定義の分。出力トークンは前置きの文が無くなり、約 230 → 約 120 に減った。1 往復目の時間の中央値は回13 で 1.75〜1.89 秒(変更前 2.10〜2.20 秒)</li>
+<li>正解は「この変更で狙った振る舞い」として決めたもので、ユーザーが実際に聞き返しを望むかは測っていない。発話はセットあたり 14 個と少なく、回12・13 の修正は heldout・fresh の結果を見て行ったため、fresh2 以外は調整に使ったデータでもある</li>
+<li>本番の利用者が、聞き返しに答えて最後に商品カードを開いたかはまだ測っていない</li>
+</ul>
+<h2 id="section-だから次">だから次</h2>
+<ul>
+<li>「〇〇用」「〇〇向け」を用途・使う人として記録させる(ツールの説明に例を足す、または品目の修飾語から決める)ことを、fresh2 と未使用の発話で測る</li>
+<li>本番で、聞き返しの後の商品カードのクリック率と、聞き返しに答えずに会話をやめた率を、<code>config_version</code> ごとに比べる(<a href="../trials/0016-KEY-user-feedback-loop.md">T-0016</a>)</li>
+</ul>
+<h2 id="section-使ったデータ">使ったデータ</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>種類</th>
+  <th>場所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>入力(発話の一覧・会話の台本)</td>
+  <td><a href="../../fastapi/backend/scripts/experiment_hearing.py"><code>experiment_hearing.py</code></a> の <code>UTTERANCE_SETS</code>・<code>CONVERSATIONS</code></td>
+</tr>
+<tr>
+  <td>計測結果(回10 pilot)</td>
+  <td><a href="data/20261013_agent-hearing/pilot/summary.json">pilot/</a>。<code>ba9a57c</code> から対応機種と口調の 2 行を除いた初版のプロンプトで、コミットする前の作業ツリーで実行した</td>
+</tr>
+<tr>
+  <td>計測結果(回10)</td>
+  <td><a href="data/20261013_agent-hearing/round1/summary.json">round1/summary.json</a>、<a href="data/20261013_agent-hearing/round1/responses.jsonl">responses.jsonl</a>、<a href="data/20261013_agent-hearing/round1/conversations.json">conversations.json</a></td>
+</tr>
+<tr>
+  <td>計測結果(回11)</td>
+  <td><a href="data/20261013_agent-hearing/round2-heldout/summary.json">round2-heldout</a>、<a href="data/20261013_agent-hearing/round2-fresh/summary.json">round2-fresh</a>、<a href="data/20261013_agent-hearing/round2-fresh/conversations.json">会話</a></td>
+</tr>
+<tr>
+  <td>計測結果(回12)</td>
+  <td><a href="data/20261013_agent-hearing/round3-heldout/summary.json">round3-heldout</a>、<a href="data/20261013_agent-hearing/round3-fresh/summary.json">round3-fresh</a>、<a href="data/20261013_agent-hearing/round3-fresh/conversations.json">会話</a></td>
+</tr>
+<tr>
+  <td>計測結果(回13)</td>
+  <td><a href="data/20261013_agent-hearing/round4-heldout/summary.json">round4-heldout</a>、<a href="data/20261013_agent-hearing/round4-fresh/summary.json">round4-fresh</a>、<a href="data/20261013_agent-hearing/round4-fresh2/summary.json">round4-fresh2</a>、<a href="data/20261013_agent-hearing/round4-fresh2/conversations.json">会話</a></td>
+</tr>
+<tr>
+  <td>実行したコード</td>
+  <td><a href="../../fastapi/backend/scripts/experiment_hearing.py"><code>fastapi/backend/scripts/experiment_hearing.py</code></a>。変更後の構成は <a href="../../fastapi/backend/infrastructure/gateways/langgraph/hearing.py"><code>hearing.py</code></a>・<a href="../../fastapi/backend/infrastructure/gateways/langgraph/langgraph_agent.py"><code>langgraph_agent.py</code></a></td>
+</tr>
+</tbody>
+</table></div>
+<p>再現手順(<code>fastapi/backend</code> で実行。Bedrock とモールのキーを入れた <code>.env</code> が要る):</p>
+<pre><code class="language-sh">PYTHONPATH=. python scripts/experiment_hearing.py --env ../../.env --set fresh2 --repeats 3 \
+  --out ../../docs/reports/data/20261013_agent-hearing/round4-fresh2
+</code></pre>
+<p><code>--set</code> は <code>pilot</code>・<code>heldout</code>・<code>fresh</code>・<code>fresh2</code>。<code>--skip-conversations</code> で会話の通し(モール API を呼ぶ)を省く。並列に複数実行すると Bedrock のスロットリングで止まった(回13 の fresh は 1 本ずつ実行し直した)。</p>
+      </article>
+    </div>
+    <footer class="page-footer">Markdown 正本から生成した HTML。数値・条件・制約・参照先は正本と同じ。</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,90 @@
+[
+  {
+    "conversation": 1,
+    "turns": [
+      {
+        "user": "プレゼント探してる",
+        "assistant": "誰へのプレゼント？友達・家族・恋人など、相手が決まってたら教えてね。",
+        "nodes": [
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 2300,
+        "error": null
+      },
+      {
+        "user": "母に",
+        "assistant": "お母さんへのプレゼント、素敵だね！🎁\n\nお母さんが喜びそうなものって、どんなジャンルが思い浮かぶ？例えば、美容・健康グッズ、キッチン用品、ファッション雑貨など、何か得意分野とか好きなものってあるかな？",
+        "nodes": [
+          "llm_agent"
+        ],
+        "products": 0,
+        "latency_ms": 1636,
+        "error": null
+      },
+      {
+        "user": "3000円くらいで",
+        "assistant": "わかった！3000円くらいなんだね。\n\nでも、お母さんが何に困ってたり、興味持ってたりするか、もう少し聞かせてもらえると絞り込みやすいかな。例えば、美容・健康、キッチン、ファッション、リラックス用品とか、どれが近い？",
+        "nodes": [
+          "llm_agent"
+        ],
+        "products": 0,
+        "latency_ms": 2053,
+        "error": null
+      }
+    ]
+  },
+  {
+    "conversation": 2,
+    "turns": [
+      {
+        "user": "イヤホン欲しい",
+        "assistant": "イヤホン、どんな使い方を考えてるのかな？通勤・運動・在宅ワークなど、どれが近い？",
+        "nodes": [
+          "llm_agent",
+          "search_instead",
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 4816,
+        "error": null
+      },
+      {
+        "user": "通勤で使う",
+        "assistant": "いろいろ見つけたよ！ノイズキャンセリングで周りの音を遮る派？それとも、周りの音も聞こえるオープンイヤー型が好き？",
+        "nodes": [
+          "llm_agent",
+          "tool",
+          "llm_agent"
+        ],
+        "products": 41,
+        "latency_ms": 4505,
+        "error": null
+      },
+      {
+        "user": "ノイキャン付きがいい",
+        "assistant": "ノイキャン付きがいっぱい見つかったよ！Ankerの5000円前後のモデルはレビュー数も多くて評判いいし、予算に余裕があれば1万円前後のハイエンドモデルもあるよ。予算はどのくらい考えてる？",
+        "nodes": [
+          "llm_agent",
+          "tool",
+          "llm_agent"
+        ],
+        "products": 41,
+        "latency_ms": 4422,
+        "error": null
+      },
+      {
+        "user": "この中で一番安いのは？",
+        "assistant": "楽天の1,000円のモデルが一番安いね。ただ、ノイズキャンセリング機能をしっかり使いたいなら、Ankerの5,990円とか5,380円のモデルの方がレビュー件数も多くて安定してるよ。どっちのタイプで考えてる？",
+        "nodes": [
+          "llm_agent"
+        ],
+        "products": 0,
+        "latency_ms": 2026,
+        "error": null
+      }
+    ]
+  }
+]

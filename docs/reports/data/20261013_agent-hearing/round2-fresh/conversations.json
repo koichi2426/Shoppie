@@ -1,0 +1,90 @@
+[
+  {
+    "conversation": 1,
+    "turns": [
+      {
+        "user": "プレゼント探してる",
+        "assistant": "プレゼントの相手は誰で、どんなジャンルが好きな人？（例：友人で美容好き、親で食べ物好き、など）",
+        "nodes": [
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 2796,
+        "error": null
+      },
+      {
+        "user": "母に",
+        "assistant": "お母さんはどんなジャンルが好きかな？美容・コスメ、キッチングッズ、ファッション、健康グッズなど、思い当たることはある？",
+        "nodes": [
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 2019,
+        "error": null
+      },
+      {
+        "user": "3000円くらいで",
+        "assistant": "いろんなジャンルが見つかったよ！花束やストール、美容液、実用的なグッズなど、3000円前後でいっぱいあるね。お母さんの好みで絞り込みたいんだけど、美容・コスメ系、ファッション・小物系、グルメ系のどれが一番ぴったりかな？",
+        "nodes": [
+          "llm_agent",
+          "tool",
+          "llm_agent"
+        ],
+        "products": 41,
+        "latency_ms": 5817,
+        "error": null
+      }
+    ]
+  },
+  {
+    "conversation": 2,
+    "turns": [
+      {
+        "user": "イヤホン欲しい",
+        "assistant": "イヤホンの用途は、通勤・通学、運動、自宅リラックス、ゲーム、のどれに一番近い？",
+        "nodes": [
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 2305,
+        "error": null
+      },
+      {
+        "user": "通勤で使う",
+        "assistant": "ワイヤレスとケーブル付き、どっちが近い？",
+        "nodes": [
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 1914,
+        "error": null
+      },
+      {
+        "user": "ノイキャン付きがいい",
+        "assistant": "ノイキャン付きのワイヤレスイヤホン、いろいろ見つけたよ！安いものから高級なものまで揃ってるから、予算はどのくらいまで大丈夫？",
+        "nodes": [
+          "llm_agent",
+          "tool",
+          "llm_agent"
+        ],
+        "products": 41,
+        "latency_ms": 3922,
+        "error": null
+      },
+      {
+        "user": "この中で一番安いのは？",
+        "assistant": "一番安いのはYahooの「完全ワイヤレスイヤホン ノイズキャンセリング ANC」で3,980円だよ。ただレビューがまだ0件だから、口コミを参考にしたいなら、評価が高い「HUAWEI FreeBuds SE 4」が4,730円でレビュー702件（4.6点）だからおすすめだね。",
+        "nodes": [
+          "llm_agent"
+        ],
+        "products": 0,
+        "latency_ms": 2356,
+        "error": null
+      }
+    ]
+  }
+]
