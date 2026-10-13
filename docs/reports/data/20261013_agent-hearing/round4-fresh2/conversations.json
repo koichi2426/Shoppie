@@ -1,0 +1,133 @@
+[
+  {
+    "conversation": 1,
+    "turns": [
+      {
+        "user": "プレゼント探してる",
+        "assistant": "誰へのプレゼント？それともどんなシーン用かな？",
+        "nodes": [
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 1636,
+        "error": null
+      },
+      {
+        "user": "母に",
+        "assistant": "お母さんへのプレゼント、どんなものが近い？美容・コスメ、食べ物・飲み物、日用雑貨のどれか、それとも全然別のもの？",
+        "nodes": [
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 2151,
+        "error": null
+      },
+      {
+        "user": "3000円くらいで",
+        "assistant": "いろいろ見つけたよ！美容・健康グッズ、食べ物、ファッション小物とか、お母さんの好みに合わせて選べる感じだね。Amazonではこちらから探してみてね。\n\nお母さん、美容や健康に興味ある？それともコスメとか実用的なものが好きかな？",
+        "nodes": [
+          "llm_agent",
+          "tool",
+          "llm_agent"
+        ],
+        "products": 41,
+        "latency_ms": 7997,
+        "error": null
+      }
+    ]
+  },
+  {
+    "conversation": 2,
+    "turns": [
+      {
+        "user": "イヤホン欲しい",
+        "assistant": "イヤホンは何に使う予定かな？通勤・スポーツ・ゲーム、どんな感じ？",
+        "nodes": [
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 1570,
+        "error": null
+      },
+      {
+        "user": "通勤で使う",
+        "assistant": "いくつか見つけたよ！通勤ならノイズキャンセリング機能があると電車の中で快適だけど、そこまで必要ない感じ？",
+        "nodes": [
+          "llm_agent",
+          "search_instead",
+          "llm_agent",
+          "tool",
+          "llm_agent"
+        ],
+        "products": 41,
+        "latency_ms": 5415,
+        "error": null
+      },
+      {
+        "user": "ノイキャン付きがいい",
+        "assistant": "ノイキャン付きがいっぱい見つかったよ！安いものから高級なものまであるけど、予算ってどのくらいまで大丈夫？",
+        "nodes": [
+          "llm_agent",
+          "tool",
+          "llm_agent"
+        ],
+        "products": 41,
+        "latency_ms": 3915,
+        "error": null
+      },
+      {
+        "user": "この中で一番安いのは？",
+        "assistant": "楽天の1,000円のやつが一番安いね！ただレビューは「数量限定」って書いてあるから、在庫があるかは要確認だよ。\n\n実際に人気で評判いいのは、Anker Soundcore P31iの5,990円（Yahoo・楽天どちらもある）で、レビューも4.6以上で600件以上あるから通勤用としておすすめだよ。これにしてみる？",
+        "nodes": [
+          "llm_agent"
+        ],
+        "products": 0,
+        "latency_ms": 2470,
+        "error": null
+      }
+    ]
+  },
+  {
+    "conversation": 3,
+    "turns": [
+      {
+        "user": "子ども用の自転車ヘルメット",
+        "assistant": "お子さんは何歳くらい、または頭のサイズはどのくらいかな？",
+        "nodes": [
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 1627,
+        "error": null
+      },
+      {
+        "user": "5歳",
+        "assistant": "見つけたよ！5歳向けのヘルメットがいろいろあるね。安いものから高めのデザイン重視まで揃ってるよ。キャラクター物（ディズニーやアンパンマン）が好きですか、それともシンプルな色が好みかな？",
+        "nodes": [
+          "llm_agent",
+          "search_instead",
+          "llm_agent",
+          "tool",
+          "llm_agent"
+        ],
+        "products": 41,
+        "latency_ms": 7056,
+        "error": null
+      },
+      {
+        "user": "この中でレビューが多いのは？",
+        "assistant": "レビュー件数が一番多いのは、Yahoo!ショッピングの「ヘルメット 自転車 子供 CPSC/CE安全規格」（3,680円）で853件だよ！次が「自転車 ヘルメット 子供 子ども 3歳 4歳 5歳 軽量 P-MV12 パルミー」（2,380円）で189件。楽天でも同じパルミーが284件でかなり人気みたいだね。",
+        "nodes": [
+          "llm_agent"
+        ],
+        "products": 0,
+        "latency_ms": 2325,
+        "error": null
+      }
+    ]
+  }
+]

@@ -72,8 +72,12 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     START([START]) --> LLM[llm_agent]
-    LLM -->|tools_condition: tool_calls あり| TOOL[tool]
-    LLM -->|tools_condition: tool_calls なし| END_NODE([END])
+    LLM -->|route_after_llm: 検索ツール| TOOL[tool]
+    LLM -->|route_after_llm: tool_calls なし| END_NODE([END])
+    LLM -->|route_after_llm: 質問ツール| HEARING[hearing]
+    LLM -->|route_after_llm: 品目と条件がそろった質問| INSTEAD[search_instead]
+    HEARING --> END_NODE
+    INSTEAD -->|検索を必須にして戻る| LLM
     TOOL --> ROUTE{route_after_tool}
     ROUTE -->|通常| LLM
     ROUTE -->|連続空結果 ≥ 2| END_NODE
@@ -91,6 +95,8 @@ flowchart TD
 |--------|--------------|------|------|
 | `llm_agent` | `llm_node` | `State.messages`（履歴全体） | 新しい `AIMessage` を `messages` に追加 |
 | `tool` | `ToolNode(SHOPPING_TOOLS)` | 直前 `AIMessage` の `tool_calls` | 各ツールの `ToolMessage`（**フル JSON**）を `messages` に追加 |
+| `hearing` | `hearing_node`（`hearing.py`） | 質問ツール `ask_shopper_preference` を呼んだ `AIMessage` | 同じ id の質問文の `AIMessage` に置き換え、`hearing_count` を 1 増やして往復を終える |
+| `search_instead` | `search_instead_node`（`hearing.py`） | 品目（`item`）と分かっていること（`known`）がそろった質問 | 質問を `RemoveMessage` で消し、`force_search=True` で `llm_agent` に戻す |
 
 `llm_agent` は Bedrock を呼ぶ直前に `messages_for_llm()` で **直近1回分の** `ToolMessage` だけを比較用フィールドに圧縮して渡します。それより古いツール結果と対応する古い `tool_calls` は LLM から除外します（チェックポイント上は残ります）。
 
@@ -99,17 +105,34 @@ flowchart TD
 ```python
 class State(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
+    hearing_count: int   # 検索せずに続けて聞き返した回数。検索したら 0
+    force_search: bool   # 早すぎる質問を取り消したとき、次の llm_agent で検索を必須にする
+    searched: bool       # この会話で一度でも検索したか
 ```
 
-`add_messages` により、各ノードが返したメッセージは **追記マージ** されます（上書きではない）。
+`add_messages` により、各ノードが返したメッセージは **追記マージ** されます（上書きではない。同じ id は置き換え、`RemoveMessage` は削除）。
+
+### 聞き返し（ヒアリング）
+
+`llm_node` は呼び出しごとに `binding_for_turn()` で渡すツールと `tool_choice` を決めます（[ADR-0020](adr/0020-hearing-tool-graph-gate.md)）。
+
+| 状態 | 渡すツール | `tool_choice` |
+|------|-----------|---------------|
+| 続けて 2 回聞いた、または早すぎる質問を取り消した | 検索ツールだけ（入力の最後の発話に「質問せず検索して」を足す） | `any` |
+| まだ一度も検索していない会話の、往復の最初の呼び出し | 検索ツール + 質問ツール | `any`（文章での聞き返しは数えられないため） |
+| それ以外（検索結果を受けた返答、商品を見せた後の会話） | 検索ツール + 質問ツール | 指定なし |
+
+質問ツールの引数は `item`（品目）・`known`（用途・使う人・予算・こだわり・対応機種のうち、ユーザーがすでに伝えたこと）・`question`。`item` と `known` がそろっていれば、質問を取り消して検索させます。細かい条件は商品を見せた後の返答で聞きます。測定は[実験レポート](reports/20261013_agent-hearing.md)。
 
 ### 分岐条件
 
-#### `llm_agent` の後 — `tools_condition`（LangGraph 組み込み）
+#### `llm_agent` の後 — `route_after_llm`（`hearing.py`）
 
 | 直近 AIMessage | 次のノード |
 |---------------|-----------|
-| `tool_calls` がある | `tool` |
+| 検索ツールの `tool_calls` がある（質問ツールと同時なら質問を取り除く） | `tool` |
+| 質問ツールだけ。`item` と `known` がそろい、まだ取り消していない | `search_instead` |
+| 質問ツールだけ（上の条件以外） | `hearing` |
 | `tool_calls` がない | `END` |
 
 #### `tool` の後 — `route_after_tool`（カスタム）
@@ -262,11 +285,12 @@ parsed_tool_content = merge_tool_content(parsed_tool_content, content)
 
 ### 抽出 — `extract_assistant_message`
 
-`complete_raw_events` を **後ろから** 走査し、最後の `llm_agent` イベント内 `AIMessage.content` を採用します。
+`complete_raw_events` を **後ろから** 走査し、最後の `llm_agent` または `hearing` イベント内 `AIMessage.content` を採用します。聞き返した往復では `hearing` の質問文が返答になります。
 
 ```python
 for event in reversed(response.get("complete_raw_events", [])):
-    if "llm_agent" not in event:
+    node = next((name for name in REPLY_NODES if name in event), None)  # llm_agent / hearing
+    if node is None:
         continue
     last = messages[-1]
     if last.content:
@@ -308,6 +332,7 @@ for event in reversed(response.get("complete_raw_events", [])):
 | 「他でも探して」「どこが安い」 | 利用可能な全モール |
 
 - モールを聞き返すことは禁止
+- 欲しいものが曖昧なら、検索の前に質問ツールで 1 点だけ選択肢つきで聞く。商品名・型番が具体的、または品目と用途・使う人・予算などが分かっていれば聞かずに検索する。検索後の返答には絞り込みの質問を 1 つ添える
 - 返答文は短く（1〜3 文、120 字以内）
 - レビューの条件は `review_rate` と `review_count` の双方で確認する
 - 条件付き送料無料を通常の送料無料と区別し、共有データで確認できない属性を推定しない

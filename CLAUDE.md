@@ -35,7 +35,7 @@ Claude Code がこのリポジトリで作業する際のガイドです。詳�
 |---|---|---|---|
 | フロントエンド | Next.js 15(App Router)/ React 19 / Tailwind CSS 4 | 音声 → 検索 → カードの体験を最短で出す。[ADR-0003](docs/adr/0003-frontend-nextjs-web-first.md) | 素の React / Vite、Flutter |
 | バックエンド | FastAPI(Python)/ クリーンアーキテクチャ | LangGraph・Bedrock・モール SDK を同じ言語圏に置く。[ADR-0002](docs/adr/0002-backend-fastapi.md)・[ADR-0009](docs/adr/0009-backend-clean-architecture.md) | Django、Nest / Node、Next.js だけで完結 |
-| エージェント | LangGraph(LLM 1 ノード + ツールノード + スキーマ拘束) | 推論をツールの境界で拘束する。[ADR-0004](docs/adr/0004-langgraph-tool-loop.md) | 単発の LLM 呼び出し、固定 API + クエリ文字列 |
+| エージェント | LangGraph(LLM 1 ノード + ツールノード + スキーマ拘束。聞き返しは質問ツールとグラフの分岐) | 推論をツールの境界で拘束する。[ADR-0004](docs/adr/0004-langgraph-tool-loop.md)・[ADR-0020](docs/adr/0020-hearing-tool-graph-gate.md) | 単発の LLM 呼び出し、固定 API + クエリ文字列 |
 | LLM | AWS Bedrock — Claude Haiku 4.5(`max_tokens=256`) | 短い店員口調とツール選択で十分。速く安い。[ADR-0005](docs/adr/0005-llm-bedrock-claude-haiku.md) | より大きいモデル |
 | LLM に渡す文脈 | 三経路のデータ設計(画面はフル・LLM は商品名・価格・モールとレビュー・送料・商品状態) | 件数を保ち、測定した4構成のうち選択成功が最も多かった構成を標準にする。[ADR-0011](docs/adr/0011-three-path-data.md) | 件数を間引く |
 | 会話の文脈 | LangGraph `MemorySaver`(プロセス内)+ Cookie の UUID | 最小構成で対話を閉じる。[ADR-0006](docs/adr/0006-session-memorysaver.md) | Redis checkpointer、Postgres |
@@ -50,6 +50,7 @@ Claude Code がこのリポジトリで作業する際のガイドです。詳�
 
 ### 見直しの記録
 
+- 2026-10-13: 欲しいものが曖昧な発話では、検索の前に質問ツールで 1 点ずつ聞き返すようにした。聞いてよいかと回数(2 回まで)はプロンプトではなくグラフで決める。曖昧な発話の聞き返し63/63回、具体的な発話の即検索44/63回([ADR-0020](docs/adr/0020-hearing-tool-graph-gate.md)、[T-0015 回10〜13](docs/trials/0015-KEY-ambiguous-shopper.md))
 - 2026-10-09: セキュリティ監査(ソースのみ、quick)で出た要検証の候補のうち 3 件を直した。LLM に渡す会話を直近 6 往復に限った([ADR-0019](docs/adr/0019-llm-history-window.md))。モール検索の通信例外から認証情報が流れないようにした。Supabase への DB 接続で証明書とホスト名を検証するようにした([T-0018](docs/trials/0018-anonymous-surface-protection.md))
 - 2026-10-08: ユーザーの反応(商品カードのクリック・会話のリセット)を、往復と構成の識別子に結び付けて構造化ログに記録し始めた。発話の本文は記録しない([ADR-0014](docs/adr/0014-interaction-events-log.md)、[T-0016 回1](docs/trials/0016-KEY-user-feedback-loop.md))
 - 2026-10-06: LLM に共有する商品名・価格・モールに、ツール出力にあるレビュー・送料・商品状態を追加した。4構成の比較で入力69.0%削減、最安選択23/38回だった構成を暫定標準にした([ADR-0011](docs/adr/0011-three-path-data.md)、[T-0003 回8](docs/trials/0003-KEY-llm-context.md))
@@ -79,6 +80,7 @@ Claude Code がこのリポジトリで作業する際のガイドです。詳�
 全体像は [docs/architecture.md](docs/architecture.md)、設計判断は [docs/adr/](docs/adr/README.md)、試行の記録は [docs/trials/](docs/trials/README.md)、実験レポートは [docs/reports/](docs/reports/README.md)、選定理由の Q&A は [docs/technical-qa.md](docs/technical-qa.md)。
 
 - リクエストの流れ: ブラウザ → `POST /request-assistance`(`text` + `context_id`)→ LangGraph(Bedrock がツールを選び、モールを並列検索)→ 短い返答 + 商品
+- 欲しいものが曖昧なときは、検索の前に質問ツール `ask_shopper_preference` で聞き返す(`infrastructure/gateways/langgraph/hearing.py`)。最初の検索までは質問か検索のツール呼び出しを必須にし、続けて聞くのは 2 回まで。品目と条件がそろった質問はグラフが取り消して検索させる
 - バックエンドは `domain` / `usecase` / `adapter` / `infrastructure`。LangGraph は `infrastructure/gateways/langgraph`、モールは `infrastructure/gateways/{yahoo,rakuten,amazon}`
 - LLM には `messages_for_llm` で直近 6 往復の会話と、直近のツール結果の全件を渡す([ADR-0019](docs/adr/0019-llm-history-window.md))。商品ごとに `title`(80文字まで)、`price_yen`、`marketplace` と、元データにある `review_rate`・`review_count`・`shipping`・`condition` を共有し、欠損値は補わない。画面にはフルの商品データを返す
 - ユーザーの反応は `POST /events` と往復の結果を `interaction_event {JSON}` の 1 行でログに出す。集計は `scripts/aggregate_interaction_events.py`

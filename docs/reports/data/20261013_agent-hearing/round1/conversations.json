@@ -1,0 +1,78 @@
+[
+  {
+    "conversation": 1,
+    "turns": [
+      {
+        "user": "プレゼント探してる",
+        "assistant": "誰へのプレゼント？友達・家族・恋人など、相手が分かると選びやすいかな？",
+        "nodes": [
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 1931,
+        "error": null
+      },
+      {
+        "user": "母に",
+        "assistant": "お母さんへのプレゼント、どんなシーンでの贈り物かな？誕生日・母の日・記念日、それとも理由なしに喜ばせたい感じ？",
+        "nodes": [
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 2470,
+        "error": null
+      },
+      {
+        "user": "3000円くらいで",
+        "assistant": "ありがとう！3000円くらいなんだね。お母さんが喜びそうなものって、何か思い当たることはあるかな？例えば、美容・健康グッズ、キッチン用品、ファッション小物、それともなんでもいい感じ？",
+        "nodes": [
+          "llm_agent"
+        ],
+        "products": 0,
+        "latency_ms": 1813,
+        "error": null
+      }
+    ]
+  },
+  {
+    "conversation": 2,
+    "turns": [
+      {
+        "user": "イヤホン欲しい",
+        "assistant": "どんなシーンで使うことが多いかな？通勤・運動・在宅ワーク・音楽鑑賞など、どれが近い？",
+        "nodes": [
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 2411,
+        "error": null
+      },
+      {
+        "user": "通勤で使う",
+        "assistant": "通勤用イヤホンで、ノイズキャンセリング付きの高機能タイプと、シンプルで手頃な価格のタイプ、どっちが近い？",
+        "nodes": [
+          "llm_agent",
+          "hearing"
+        ],
+        "products": 0,
+        "latency_ms": 2238,
+        "error": null
+      },
+      {
+        "user": "この中でどれがいい？",
+        "assistant": "いろいろ見つけたよ！安いシンプル系から高機能系まで揃ってるね。予算はどのくらい考えてる？",
+        "nodes": [
+          "llm_agent",
+          "tool",
+          "llm_agent"
+        ],
+        "products": 41,
+        "latency_ms": 6998,
+        "error": null
+      }
+    ]
+  }
+]

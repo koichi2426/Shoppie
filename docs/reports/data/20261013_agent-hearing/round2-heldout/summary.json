@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-10-13T14:21:47.382792+00:00",
+  "commit": "6a2f5d3",
+  "baseline_ref": "origin/main",
+  "baseline_commit": "e223f18",
+  "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+  "temperature": 0.7,
+  "max_tokens": 256,
+  "repeats": 3,
+  "utterance_set": "heldout",
+  "config_version": {
+    "hearing": "057c43538cf1"
+  },
+  "results": {
+    "baseline": {
+      "n": 42,
+      "matched": 34,
+      "by_expected": {
+        "ask": {
+          "n": 21,
+          "matched": 13,
+          "ask": 13,
+          "search": 5,
+          "reply": 3
+        },
+        "search": {
+          "n": 21,
+          "matched": 21,
+          "ask": 0,
+          "search": 21,
+          "reply": 0
+        }
+      },
+      "median_latency_ms": 2095.5,
+      "median_input_tokens": 5292.5,
+      "median_output_tokens": 242.5
+    },
+    "hearing": {
+      "n": 42,
+      "matched": 34,
+      "by_expected": {
+        "ask": {
+          "n": 21,
+          "matched": 21,
+          "ask": 21,
+          "search": 0,
+          "reply": 0
+        },
+        "search": {
+          "n": 21,
+          "matched": 13,
+          "ask": 8,
+          "search": 13,
+          "reply": 0
+        }
+      },
+      "median_latency_ms": 2157.5,
+      "median_input_tokens": 6691.5,
+      "median_output_tokens": 194.0
+    }
+  }
+}
