@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 from botocore.config import Config
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import AnyMessage, add_messages
-from langgraph.prebuilt import ToolNode, tools_condition
+from langgraph.prebuilt import ToolNode
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.messages import AIMessage, ToolMessage, HumanMessage
 from langchain_core.runnables import RunnableConfig
@@ -52,6 +52,16 @@ from infrastructure.gateways.langgraph.tool_result_summary import (
     messages_for_llm,
 )
 from infrastructure.gateways.langgraph.llm_context_log import log_llm_context
+from infrastructure.gateways.langgraph.hearing import (
+    ASK_TOOL_NAME,
+    MAX_HEARING_QUESTIONS,
+    ask_shopper_preference_tool,
+    drop_ask_when_searching,
+    has_search_calls,
+    hearing_node,
+    route_after_llm,
+    tools_for_turn,
+)
 from infrastructure.log_util import truncate, normalize_messages
 from infrastructure.gateways.amazon.amazon_api import is_amazon_api_eligibility_blocked
 from infrastructure.marketplace_config import (
@@ -138,15 +148,34 @@ def build_shopping_system_prompt() -> str:
 
 ユーザーが特定のモール（Yahoo、楽天、Amazon）を指定した場合は、必ずそのツールを呼び出してください。
 「Amazonから」「楽天で」などの指定があるのに検索しないで断ることは禁止です。
-モールの指定がない場合は、質問でモールを聞かず、直ちに利用可能なすべてのツールで検索してください。
-「どちらのモールがよいですか」などの確認は禁止です。商品名が分かれば即検索です。
+モールの指定がない場合は、モールを質問で聞かず、利用可能なすべてのツールで検索してください。
+「どちらのモールがよいですか」などの確認は禁止です。
+
+ヒアリング（欲しいものを聞き取る）:
+あなたの役目は、ユーザーが本当に欲しいものを聞き取り、会話で候補を絞り込むことです。
+- 次のどちらかなら、検索する前に {ASK_TOOL_NAME} で質問してください。
+  - 何を買うかが決まっていない（例:「プレゼント何がいい？」「在宅ワークが快適になるもの」「何か便利なものない？」）
+  - 品目は分かるが、用途・使う人・予算・こだわりが一つも分からず、候補の幅が広すぎる（例:「イヤホン欲しい」「バッグ探してる」）
+- 次のときは質問せず、すぐ検索してください。
+  - 検索するものが具体的（商品名・型番、ブランドと品目。例:「AirPods Pro 2」「無印のファイルボックス」）
+  - 品目に加えて、用途・使う人・予算・こだわり・対応機種のどれかが分かっている（例:「通勤で使うワイヤレスイヤホン」「1万円以内の電気ケトル」「Pixel 9 のケース」）。機能や種類の好みは、検索した後の返答で聞く
+  - 「とりあえず見せて」「おまかせ」「何でもいい」と言われた、または質問に答えずに検索を求められた
+  - {ASK_TOOL_NAME} が使えないとき（続けて{MAX_HEARING_QUESTIONS}回聞いた後）は、それまでに聞き取った内容で検索する
+- 質問のしかた:
+  - 質問は文章で書かず、必ず {ASK_TOOL_NAME} を呼んでください。検索ツールと同時に呼ばないでください。
+  - 1回に聞くのは1点だけ。検索結果を一番大きく変えることから聞く（目安: 何を買うか → 誰が・何に使うか → 予算 → こだわり）
+  - 「AとBならどっちが近い？」のように、答えやすい選択肢を2〜3個添える。1〜2文、80字以内
+  - 質問も相棒の口調で書く（「〜かな？」「どっちが近い？」）。「ですか」「ますか」は使わない
+  - ユーザーがすでに言ったこと、前に聞いたことは聞き直さない
+- 検索するときは、聞き取った内容をキーワードに入れ、ユーザーが言った予算は filters の価格に入れてください。
+- 検索した後の返答では、結果を一言で伝え、次に絞り込むための質問を1つだけ添えてください（例:「いくつか見つけたよ！通勤で使うならノイキャン付きに絞る？」）。金額をいくつも並べないでください。
 「他でも探して」「どこが安い」「楽天やAmazonも」「複数のモールで比較」などの要望があれば複数のツールを使ってください。
 会話の前後関係を必ず踏まえてください。並べ替えや条件の変更だけの指示では、直前の検索キーワードを維持してください。
 検索結果が0件のときは、キーワードを短く・シンプルにして再検索してください。
 ツール実行後は、全件の商品リスト（タイトル・価格・モール名と、取得できたレビュー・送料・商品状態）を見て状況を把握し、短く返答してください。URL・画像・説明文の列挙は不要です（画面カードに表示済み）。
 error があったモールはその旨を簡潔に伝えてください。
 返答文は必ず短くしてください（目安: 1〜3文、120字以内）。商品名・価格・評価・送料の列挙や番号付きリスト、見出し、絵文字だらけの長文は禁止です。
-商品は画面のカードで表示されるため、本文では「見つけたよ！」「これおすすめかな？」程度の一言で十分です。
+商品は画面のカードで表示されるため、本文は「見つけたよ！」程度の一言と、絞り込むための質問1つで十分です。
 Amazonツールが amazon_search_link=true の商品1件を返した場合は、検索失敗ではありません。これは検索ページへのリンクなので、実商品や0円商品として価格・レビュー・送料の比較に含めないでください。
 「Amazonでここから探してみてね」とリンクを案内し、技術的制限やエラーとして断らないでください。
 価格帯・並び順など、ユーザーが言っていない条件は filters に含めないでください。
@@ -255,8 +284,9 @@ def build_agent_config_version() -> str:
         "system": SHOPPING_SYSTEM_PROMPT,
         "tools": [
             {"name": tool.name, "description": tool.description, "args": tool.args}
-            for tool in SHOPPING_TOOLS
+            for tool in [*SHOPPING_TOOLS, ask_shopper_preference_tool]
         ],
+        "max_hearing_questions": MAX_HEARING_QUESTIONS,
         "llm_title_chars": MAX_LLM_TITLE_CHARS,
         "llm_fields": list(LLM_COMPARISON_FIELDS),
     }
@@ -272,6 +302,8 @@ logger.info("Agent config version: %s", AGENT_CONFIG_VERSION)
 # ----------------------------
 class State(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
+    # 検索せずに続けて聞き返した回数。検索したら 0 に戻す。
+    hearing_count: int
 
 # ----------------------------
 # Claudeにプロンプトと履歴を渡すノード
@@ -280,11 +312,14 @@ def llm_node(state: State, config: RunnableConfig):
     prompt = ChatPromptTemplate.from_messages([
         MessagesPlaceholder(variable_name="messages"),
     ])
-    agent = prompt | llm.bind_tools(SHOPPING_TOOLS)
+    hearing_count = state.get("hearing_count") or 0
+    agent = prompt | llm.bind_tools(tools_for_turn(SHOPPING_TOOLS, hearing_count))
     thread_id = config.get("configurable", {}).get("thread_id", "unknown")
     llm_messages = messages_for_llm(state.get("messages", []))
     log_llm_context(thread_id, llm_messages)
-    result = agent.invoke({"messages": llm_messages})
+    result = drop_ask_when_searching(agent.invoke({"messages": llm_messages}))
+    if has_search_calls(result):
+        return {"messages": result, "hearing_count": 0}
     return {"messages": result}
 
 
@@ -411,11 +446,14 @@ def build_graph():
     graph = StateGraph(State)
     graph.add_node("llm_agent", llm_node)
     graph.add_node("tool", tool_node)
+    graph.add_node("hearing", hearing_node)
     graph.add_edge(START, "llm_agent")
-    graph.add_conditional_edges("llm_agent", tools_condition, {
+    graph.add_conditional_edges("llm_agent", route_after_llm, {
         "tools": "tool",
-        "__end__": END
+        "hearing": "hearing",
+        END: END,
     })
+    graph.add_edge("hearing", END)
     graph.add_conditional_edges("tool", route_after_tool, {
         "llm_agent": "llm_agent",
         END: END,
@@ -508,6 +546,15 @@ async def run_agent(user_input: str, thread_id: str = "default") -> dict:
                         len(tool_calls),
                         truncate(getattr(last, "content", "") or ""),
                     )
+
+            if "hearing" in event:
+                messages = normalize_messages(event["hearing"].get("messages", []))
+                logger.info(
+                    "hearing question thread_id=%s count=%s content=%r",
+                    thread_id,
+                    event["hearing"].get("hearing_count"),
+                    truncate(getattr(messages[-1], "content", "") if messages else ""),
+                )
 
             if "tool" in event:
                 for msg in normalize_messages(event["tool"].get("messages", [])):
