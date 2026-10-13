@@ -60,6 +60,7 @@ from infrastructure.gateways.langgraph.hearing import (
     has_search_calls,
     hearing_node,
     route_after_llm,
+    tool_choice_for_turn,
     tools_for_turn,
 )
 from infrastructure.log_util import truncate, normalize_messages
@@ -158,7 +159,7 @@ def build_shopping_system_prompt() -> str:
   - 品目は分かるが、用途・使う人・予算・こだわりが一つも分からず、候補の幅が広すぎる（例:「イヤホン欲しい」「バッグ探してる」）
 - 次のときは質問せず、すぐ検索してください。
   - 検索するものが具体的（商品名・型番、ブランドと品目。例:「AirPods Pro 2」「無印のファイルボックス」）
-  - 品目に加えて、用途・使う人・予算・こだわり・対応機種のどれかが分かっている（例:「通勤で使うワイヤレスイヤホン」「1万円以内の電気ケトル」「Pixel 9 のケース」）。機能や種類の好みは、検索した後の返答で聞く
+  - 品目に加えて、用途・使う人・予算・こだわり・対応機種のどれか1つでも分かっている（例:「通勤で使うワイヤレスイヤホン」「1万円以内の電気ケトル」「Pixel 9 のケース」）。このときは年齢・サイズ・容量・予算・機能などの細かい条件を検索の前に聞かず、検索した後の返答で聞く
   - 「とりあえず見せて」「おまかせ」「何でもいい」と言われた、または質問に答えずに検索を求められた
   - {ASK_TOOL_NAME} が使えないとき（続けて{MAX_HEARING_QUESTIONS}回聞いた後）は、それまでに聞き取った内容で検索する
 - 質問のしかた:
@@ -313,7 +314,10 @@ def llm_node(state: State, config: RunnableConfig):
         MessagesPlaceholder(variable_name="messages"),
     ])
     hearing_count = state.get("hearing_count") or 0
-    agent = prompt | llm.bind_tools(tools_for_turn(SHOPPING_TOOLS, hearing_count))
+    agent = prompt | llm.bind_tools(
+        tools_for_turn(SHOPPING_TOOLS, hearing_count),
+        tool_choice=tool_choice_for_turn(hearing_count),
+    )
     thread_id = config.get("configurable", {}).get("thread_id", "unknown")
     llm_messages = messages_for_llm(state.get("messages", []))
     log_llm_context(thread_id, llm_messages)

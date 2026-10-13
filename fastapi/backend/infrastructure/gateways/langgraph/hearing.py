@@ -41,6 +41,17 @@ def tools_for_turn(search_tools: list, hearing_count: int) -> list:
     return [*search_tools, ask_shopper_preference_tool]
 
 
+def tool_choice_for_turn(hearing_count: int) -> str | None:
+    """上限に達したら、質問ツールを外すだけでなくツールの呼び出しを必須にする。
+
+    質問ツールを外しても、モデルは文章で聞き返し続けることがある(実測で確認)。
+    ツールを必須にすれば、残っている検索ツールのどれかを必ず呼ぶ。
+    """
+    if hearing_count >= MAX_HEARING_QUESTIONS:
+        return "any"
+    return None
+
+
 def _call_name(call) -> str | None:
     if isinstance(call, dict):
         return call.get("name")

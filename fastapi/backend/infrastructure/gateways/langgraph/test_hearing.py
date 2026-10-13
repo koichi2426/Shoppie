@@ -13,6 +13,7 @@ from infrastructure.gateways.langgraph.hearing import (
     has_search_calls,
     hearing_node,
     route_after_llm,
+    tool_choice_for_turn,
     tools_for_turn,
 )
 from infrastructure.gateways.langgraph.tool_result_summary import messages_for_llm
@@ -44,6 +45,11 @@ def test_tools_for_turn_removes_ask_tool_at_limit():
     assert tools_for_turn(search_tools, 0)[-1] is ask_shopper_preference_tool
     assert tools_for_turn(search_tools, MAX_HEARING_QUESTIONS - 1)[-1] is ask_shopper_preference_tool
     assert tools_for_turn(search_tools, MAX_HEARING_QUESTIONS) == search_tools
+
+
+def test_tool_choice_requires_search_at_limit():
+    assert tool_choice_for_turn(MAX_HEARING_QUESTIONS - 1) is None
+    assert tool_choice_for_turn(MAX_HEARING_QUESTIONS) == "any"
 
 
 def test_route_after_llm_separates_question_search_and_reply():
@@ -105,10 +111,13 @@ class _ScriptedLLM:
     def __init__(self, replies):
         self.replies = list(replies)
         self.bound_tool_names = []
+        self.tool_choices = []
 
     def __call__(self, state):
-        tools = tools_for_turn(["search"], state.get("hearing_count") or 0)
+        hearing_count = state.get("hearing_count") or 0
+        tools = tools_for_turn(["search"], hearing_count)
         self.bound_tool_names.append([getattr(tool, "name", tool) for tool in tools])
+        self.tool_choices.append(tool_choice_for_turn(hearing_count))
         result = drop_ask_when_searching(self.replies.pop(0))
         if has_search_calls(result):
             return {"messages": result, "hearing_count": 0}
@@ -157,6 +166,7 @@ def test_graph_stops_asking_after_limit_and_resets_after_search():
     third = list(app.stream({"messages": [HumanMessage(content="3000円くらい")]}, config))
     assert extract_assistant_message({"complete_raw_events": third}) == "見つけたよ！母の日ならハンカチに絞る？"
     assert ASK_TOOL_NAME not in llm.bound_tool_names[2]
+    assert llm.tool_choices[2] == "any"
     assert app.get_state(config).values["hearing_count"] == 0
 
     list(app.stream({"messages": [HumanMessage(content="もう少し見たい")]}, config))
