@@ -56,13 +56,13 @@ from infrastructure.gateways.langgraph.hearing import (
     ASK_TOOL_NAME,
     MAX_HEARING_QUESTIONS,
     ask_shopper_preference_tool,
+    binding_for_turn,
     drop_ask_when_searching,
     has_search_calls,
     hearing_node,
     route_after_llm,
     search_instead_node,
-    tool_choice_for_turn,
-    tools_for_turn,
+    with_force_search_note,
 )
 from infrastructure.log_util import truncate, normalize_messages
 from infrastructure.gateways.amazon.amazon_api import is_amazon_api_eligibility_blocked
@@ -308,6 +308,8 @@ class State(TypedDict):
     hearing_count: int
     # 早すぎる質問を取り消したとき、次の llm_agent で検索を必須にする。
     force_search: bool
+    # この会話で一度でも検索したか。検索するまでは質問か検索のどちらかを必ず呼ばせる。
+    searched: bool
 
 # ----------------------------
 # Claudeにプロンプトと履歴を渡すノード
@@ -316,18 +318,14 @@ def llm_node(state: State, config: RunnableConfig):
     prompt = ChatPromptTemplate.from_messages([
         MessagesPlaceholder(variable_name="messages"),
     ])
-    hearing_count = state.get("hearing_count") or 0
-    force_search = bool(state.get("force_search"))
-    agent = prompt | llm.bind_tools(
-        tools_for_turn(SHOPPING_TOOLS, hearing_count, force_search),
-        tool_choice=tool_choice_for_turn(hearing_count, force_search),
-    )
+    binding = binding_for_turn(SHOPPING_TOOLS, state)
+    agent = prompt | llm.bind_tools(binding["tools"], tool_choice=binding["tool_choice"])
     thread_id = config.get("configurable", {}).get("thread_id", "unknown")
-    llm_messages = messages_for_llm(state.get("messages", []))
+    llm_messages = with_force_search_note(messages_for_llm(state.get("messages", [])), state)
     log_llm_context(thread_id, llm_messages)
     result = drop_ask_when_searching(agent.invoke({"messages": llm_messages}))
     if has_search_calls(result):
-        return {"messages": result, "hearing_count": 0, "force_search": False}
+        return {"messages": result, "hearing_count": 0, "force_search": False, "searched": True}
     return {"messages": result}
 
 

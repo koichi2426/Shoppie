@@ -12,11 +12,12 @@ from infrastructure.gateways.langgraph.hearing import (
     drop_ask_when_searching,
     has_search_calls,
     hearing_node,
+    FORCE_SEARCH_NOTE,
+    binding_for_turn,
     question_is_premature,
     route_after_llm,
     search_instead_node,
-    tool_choice_for_turn,
-    tools_for_turn,
+    with_force_search_note,
 )
 from infrastructure.gateways.langgraph.tool_result_summary import messages_for_llm
 
@@ -42,27 +43,56 @@ def _search(call_id: str = "call-search") -> AIMessage:
     )
 
 
-def test_tools_for_turn_removes_ask_tool_at_limit():
-    search_tools = ["yahoo", "rakuten"]
-
-    assert tools_for_turn(search_tools, 0)[-1] is ask_shopper_preference_tool
-    assert tools_for_turn(search_tools, MAX_HEARING_QUESTIONS - 1)[-1] is ask_shopper_preference_tool
-    assert tools_for_turn(search_tools, MAX_HEARING_QUESTIONS) == search_tools
+def _names(binding):
+    return [getattr(tool, "name", tool) for tool in binding["tools"]]
 
 
-def test_tool_choice_requires_search_at_limit_or_when_forced():
-    assert tool_choice_for_turn(MAX_HEARING_QUESTIONS - 1) is None
-    assert tool_choice_for_turn(MAX_HEARING_QUESTIONS) == "any"
-    assert tool_choice_for_turn(0, force_search=True) == "any"
-    assert ask_shopper_preference_tool not in tools_for_turn(["yahoo"], 0, force_search=True)
+def test_binding_requires_question_or_search_until_first_search():
+    turn_start = {"messages": [HumanMessage(content="プレゼント")]}
+    binding = binding_for_turn(["search"], turn_start)
+    assert _names(binding) == ["search", ASK_TOOL_NAME]
+    assert binding["tool_choice"] == "any"
+
+    after_tool = {"messages": [HumanMessage(content="イヤホン"), _search(), ToolMessage(content="[]", tool_call_id="call-search")]}
+    assert binding_for_turn(["search"], after_tool)["tool_choice"] is None
+
+    searched = {**turn_start, "searched": True}
+    assert binding_for_turn(["search"], searched)["tool_choice"] is None
+
+
+def test_binding_forces_search_at_limit_or_after_premature_question():
+    for state in (
+        {"messages": [HumanMessage(content="母に")], "hearing_count": MAX_HEARING_QUESTIONS},
+        {"messages": [HumanMessage(content="子ども用ヘルメット")], "force_search": True, "searched": True},
+    ):
+        binding = binding_for_turn(["search"], state)
+        assert _names(binding) == ["search"]
+        assert binding["tool_choice"] == "any"
+
+
+def test_force_search_note_is_added_only_when_search_is_required():
+    messages = [HumanMessage(content="母に", id="h1")]
+
+    assert with_force_search_note(messages, {"hearing_count": 0}) == messages
+    noted = with_force_search_note(messages, {"hearing_count": MAX_HEARING_QUESTIONS})
+    assert noted[-1].content == f"母に\n{FORCE_SEARCH_NOTE}"
+    assert messages[-1].content == "母に"
 
 
 def test_question_is_premature_only_when_item_and_condition_known():
     assert not question_is_premature(_ask("誰に贈る？"))
     assert not question_is_premature(_ask("何に使う？", item="イヤホン"))
     assert not question_is_premature(_ask("何を買う？", known=["使う人"]))
+    assert not question_is_premature(_ask("何に使う？", item="スピーカー", known=["何でもいい", "おまかせ"]))
     assert question_is_premature(_ask("何歳？", item="自転車ヘルメット", known=["使う人"]))
     assert route_after_llm({"messages": [_ask("何歳？", item="ヘルメット", known=["使う人"])]}) == "search_instead"
+
+
+def test_premature_question_after_forced_search_is_returned_without_loop():
+    state = {"messages": [_ask("何歳？", item="ヘルメット", known=["使う人"])], "force_search": True}
+
+    assert route_after_llm(state) == "hearing"
+    assert hearing_node(state)["force_search"] is False
 
 
 def test_search_instead_removes_question_and_forces_search():
@@ -134,14 +164,12 @@ class _ScriptedLLM:
         self.tool_choices = []
 
     def __call__(self, state):
-        hearing_count = state.get("hearing_count") or 0
-        force_search = bool(state.get("force_search"))
-        tools = tools_for_turn(["search"], hearing_count, force_search)
-        self.bound_tool_names.append([getattr(tool, "name", tool) for tool in tools])
-        self.tool_choices.append(tool_choice_for_turn(hearing_count, force_search))
+        binding = binding_for_turn(["search"], state)
+        self.bound_tool_names.append(_names(binding))
+        self.tool_choices.append(binding["tool_choice"])
         result = drop_ask_when_searching(self.replies.pop(0))
         if has_search_calls(result):
-            return {"messages": result, "hearing_count": 0, "force_search": False}
+            return {"messages": result, "hearing_count": 0, "force_search": False, "searched": True}
         return {"messages": result}
 
 
@@ -153,6 +181,7 @@ def _graph(llm):
         messages: Annotated[list[AnyMessage], add_messages]
         hearing_count: int
         force_search: bool
+        searched: bool
 
     def tool(state):
         call_id = state["messages"][-1].tool_calls[0]["id"]
@@ -199,6 +228,8 @@ def test_graph_stops_asking_after_limit_and_resets_after_search():
 
     list(app.stream({"messages": [HumanMessage(content="もう少し見たい")]}, config))
     assert ASK_TOOL_NAME in llm.bound_tool_names[4]
+    # 商品を見せた後は、文章で答えてよい(「この中でどれがいい」など)。
+    assert llm.tool_choices[4] is None
     stored = app.get_state(config).values["messages"]
     assert not any(
         call["name"] == ASK_TOOL_NAME
@@ -219,7 +250,7 @@ def test_graph_searches_instead_of_premature_question():
     events = list(app.stream({"messages": [HumanMessage(content="子ども用の自転車ヘルメット")]}, config))
 
     assert [next(iter(event)) for event in events] == ["llm_agent", "search_instead", "llm_agent", "tool", "llm_agent"]
-    assert llm.tool_choices == [None, "any", None]
+    assert llm.tool_choices == ["any", "any", None]
     assert extract_assistant_message({"complete_raw_events": events}) == "見つけたよ！何歳くらいの子かな？"
     values = app.get_state(config).values
     assert values["force_search"] is False
