@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import type { Product } from '@/types/api';
+import { useUiText } from '@/hooks/use-ui-text';
 
 type DisplayProduct = Product & { marketplace?: string | null };
 
@@ -55,6 +56,7 @@ export function ChatProductCard({
   product: DisplayProduct;
   onOpen?: () => void;
 }) {
+  const t = useUiText();
   const marketplace = product.marketplace ?? null;
   const badgeClass =
     marketplace && MARKETPLACE_STYLES[marketplace]
@@ -91,7 +93,7 @@ export function ChatProductCard({
         <p className="text-xs sm:text-sm font-bold text-cyan-300">
           {product.price > 0
             ? `¥${product.price.toLocaleString()}`
-            : 'Amazonで確認'}
+            : t.checkOnAmazon}
         </p>
       </div>
     </a>

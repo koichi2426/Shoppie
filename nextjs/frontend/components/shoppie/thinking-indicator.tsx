@@ -1,5 +1,6 @@
 'use client';
 
+import { useUiText } from '@/hooks/use-ui-text';
 import {
   type ThinkingAnimationVariant,
 } from '@/types/thinking-animation';
@@ -17,6 +18,7 @@ export function ThinkingIndicator({
   variant: variantProp,
 }: ThinkingIndicatorProps) {
   const variant = useThinkingAnimation(variantProp);
+  const t = useUiText();
   const dotRadius = size === 'md' ? 4 : 3;
   const orbitRadius = size === 'md' ? 10 : 8;
   const dotSize = size === 'md' ? 'w-2 h-2' : 'w-1.5 h-1.5';
@@ -28,7 +30,7 @@ export function ThinkingIndicator({
       <div
         className={`relative flex items-center justify-center ${size === 'md' ? 'w-8 h-8' : 'w-6 h-6'}`}
         role="status"
-        aria-label="考え中"
+        aria-label={t.thinking}
         aria-live="polite"
         aria-busy="true"
       >
@@ -54,7 +56,7 @@ export function ThinkingIndicator({
       <div
         className="flex items-end justify-center gap-1"
         role="status"
-        aria-label="考え中"
+        aria-label={t.thinking}
         aria-live="polite"
         aria-busy="true"
       >
@@ -75,7 +77,7 @@ export function ThinkingIndicator({
       <div
         className={`relative flex items-center justify-center ${size === 'md' ? 'w-10 h-6' : 'w-8 h-5'}`}
         role="status"
-        aria-label="考え中"
+        aria-label={t.thinking}
         aria-live="polite"
         aria-busy="true"
       >
@@ -96,7 +98,7 @@ export function ThinkingIndicator({
       <div
         className="flex items-center justify-center"
         role="status"
-        aria-label="考え中"
+        aria-label={t.thinking}
         aria-live="polite"
         aria-busy="true"
       >
@@ -136,7 +138,7 @@ export function ThinkingIndicator({
     <div
       className="flex items-center justify-center gap-1.5"
       role="status"
-      aria-label="考え中"
+      aria-label={t.thinking}
       aria-live="polite"
       aria-busy="true"
     >

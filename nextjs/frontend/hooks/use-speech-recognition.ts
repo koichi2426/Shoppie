@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { clientLogger } from '@/lib/client-logger';
+import { getUiText, speechRecognitionLang } from '@/lib/ui-language';
 import type {
   SpeechRecognitionErrorEvent,
   SpeechRecognitionEvent,
@@ -42,6 +43,8 @@ export function useSpeechRecognition({
   const startRecognition = () => {
     if (!recognitionRef.current || loadingRef.current || disabled) return;
     setMicError(null);
+    // 認識の言語は話し始める前に決める必要があるので、直前の発話の言語に合わせてから開始する。
+    recognitionRef.current.lang = speechRecognitionLang();
     try {
       recognitionRef.current.start();
       setIsListening(true);
@@ -76,7 +79,7 @@ export function useSpeechRecognition({
     const recognition = new SpeechRecognitionCtor();
     recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.lang = 'ja-JP';
+    recognition.lang = speechRecognitionLang();
 
     recognition.onstart = () => {
       setIsListening(true);
@@ -125,9 +128,9 @@ export function useSpeechRecognition({
       setIsListening(false);
 
       if (code === 'not-allowed' || code === 'service-not-allowed') {
-        setMicError('マイクの利用がブロックされています。SafariやChromeで開いてください');
+        setMicError(getUiText().micBlocked);
       } else if (code === 'audio-capture') {
-        setMicError('マイクにアクセスできませんでした');
+        setMicError(getUiText().micUnavailable);
       }
     };
 

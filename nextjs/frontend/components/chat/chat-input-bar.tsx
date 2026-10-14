@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useUiText } from '@/hooks/use-ui-text';
 
 interface ChatInputBarProps {
   textInput: string;
@@ -22,6 +23,7 @@ export function ChatInputBar({
   onSubmit,
 }: ChatInputBarProps) {
   const [showKeyboard, setShowKeyboard] = useState(false);
+  const t = useUiText();
 
   return (
     <div className="shrink-0 px-4 pt-1 pb-3 sm:px-6 safe-area-pb pointer-events-none">
@@ -36,7 +38,7 @@ export function ChatInputBar({
           <div className="flex flex-col items-center gap-1 pt-1 pb-1">
             {isRecognitionSupported && (
               <p className="text-xs sm:text-sm text-white/50 text-center">
-                {isListening ? '聞いてるよ…' : 'タップして話しかけてね（長押しで移動）'}
+                {isListening ? t.listening : t.tapToTalkMovable}
               </p>
             )}
             <button
@@ -45,7 +47,7 @@ export function ChatInputBar({
               disabled={loading}
               className="text-[11px] sm:text-xs text-white/35 hover:text-white/55 underline-offset-2 hover:underline transition-colors disabled:opacity-40"
             >
-              キーボードで入力
+              {t.keyboardInput}
             </button>
           </div>
         ) : (
@@ -54,7 +56,7 @@ export function ChatInputBar({
               type="text"
               value={textInput}
               onChange={(e) => onTextChange(e.target.value)}
-              placeholder="メッセージを入力..."
+              placeholder={t.chatPlaceholder}
               disabled={loading}
               autoFocus
               className="flex-1 min-w-0 bg-white/5 rounded-full px-4 text-white placeholder-gray-500 text-sm py-2 border border-white/10 focus:border-cyan-400/40 focus:outline-none transition-colors disabled:opacity-50"
@@ -64,13 +66,13 @@ export function ChatInputBar({
               disabled={loading || !textInput.trim()}
               className="shrink-0 px-3 py-2 rounded-full bg-white/10 text-white/80 text-xs hover:bg-white/15 transition-all disabled:opacity-35 disabled:cursor-not-allowed"
             >
-              送信
+              {t.send}
             </button>
             <button
               type="button"
               onClick={() => setShowKeyboard(false)}
               className="shrink-0 p-2 text-white/40 hover:text-white/70 text-xs"
-              aria-label="キーボード入力を閉じる"
+              aria-label={t.closeKeyboard}
             >
               ✕
             </button>

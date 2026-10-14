@@ -40,6 +40,7 @@ Claude Code がこのリポジトリで作業する際のガイドです。詳�
 | LLM に渡す文脈 | 三経路のデータ設計(画面はフル・LLM は商品名・価格・モールとレビュー・送料・商品状態) | 件数を保ち、測定した4構成のうち選択成功が最も多かった構成を標準にする。[ADR-0011](docs/adr/0011-three-path-data.md) | 件数を間引く |
 | 会話の文脈 | LangGraph `MemorySaver`(プロセス内)+ Cookie の UUID | 最小構成で対話を閉じる。[ADR-0006](docs/adr/0006-session-memorysaver.md) | Redis checkpointer、Postgres |
 | 音声入力 | Web Speech API(タップで起動) | 追加費用なしで検証。[ADR-0007](docs/adr/0007-voice-web-speech-api.md) | Whisper / Deepgram、常時聞き取り |
+| 多言語 | 発話と同じ言語で返答。言語を選ぶ UI なし。画面の固定文言は日本語・英語 | 話しかけた言語のまま会話が続く。判定は LLM に任せ、検索キーワードは日本語に訳す。[ADR-0021](docs/adr/0021-reply-in-utterance-language.md) | 言語メニュー、API で言語を返す、サーバー側 STT |
 | 商品検索 | Yahoo v3 / 楽天 Ichiba / Amazon Creators API(PA-API 後方互換) | 横断検索が会話 UI の強み。[ADR-0008](docs/adr/0008-multi-marketplace.md) | 単一モール |
 | API の型 | OpenAPI → openapi-typescript(`gen/`) | エンドポイントが少なく型だけで十分。[ADR-0012](docs/adr/0012-openapi-typescript.md) | Orval + React Query |
 | 配信 | Vercel(フロント)+ Render(Docker の API)+ Cloudflare。BFF なし | 障害の範囲を分け、経路を単純に。[ADR-0010](docs/adr/0010-hosting-vercel-render-cloudflare.md) | Next.js API Routes を BFF に |
@@ -50,6 +51,7 @@ Claude Code がこのリポジトリで作業する際のガイドです。詳�
 
 ### 見直しの記録
 
+- 2026-10-14: 日本語以外の発話には同じ言語で返すようにした。画面の固定文言(日本語・英語)と音声認識の言語は、ブラウザの言語と発話の文字種で切り替え、選ぶ UI は置かない。返答の言語はまだ測っていない([ADR-0021](docs/adr/0021-reply-in-utterance-language.md)、[T-0019 回1](docs/trials/0019-multilingual-conversation.md))
 - 2026-10-13: 欲しいものが曖昧な発話では、検索の前に質問ツールで 1 点ずつ聞き返すようにした。聞いてよいかと回数(2 回まで)はプロンプトではなくグラフで決める。曖昧な発話の聞き返し63/63回、具体的な発話の即検索44/63回([ADR-0020](docs/adr/0020-hearing-tool-graph-gate.md)、[T-0015 回10〜13](docs/trials/0015-KEY-ambiguous-shopper.md))
 - 2026-10-09: セキュリティ監査(ソースのみ、quick)で出た要検証の候補のうち 3 件を直した。LLM に渡す会話を直近 6 往復に限った([ADR-0019](docs/adr/0019-llm-history-window.md))。モール検索の通信例外から認証情報が流れないようにした。Supabase への DB 接続で証明書とホスト名を検証するようにした([T-0018](docs/trials/0018-anonymous-surface-protection.md))
 - 2026-10-08: ユーザーの反応(商品カードのクリック・会話のリセット)を、往復と構成の識別子に結び付けて構造化ログに記録し始めた。発話の本文は記録しない([ADR-0014](docs/adr/0014-interaction-events-log.md)、[T-0016 回1](docs/trials/0016-KEY-user-feedback-loop.md))

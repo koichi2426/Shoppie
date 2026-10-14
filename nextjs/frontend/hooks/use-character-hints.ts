@@ -1,18 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-
-const IDLE_HINTS = [
-  'Touch me!',
-  'ここをタップして話してね♪',
-  '声を出して話しかけて！',
-  '一緒にお買い物しよう♪',
-] as const;
-
-const TAP_HINTS = [
-  'タップして話しかけてね♪',
-  'ここをタップしてね♪',
-  'Touch me!',
-  'もっと探すならタップしてね♪',
-] as const;
+import { useUiText } from '@/hooks/use-ui-text';
 
 const HINT_ROTATE_MS = 5000;
 
@@ -35,15 +22,16 @@ export function useCharacterHints({
 }: UseCharacterHintsOptions) {
   const [hintIndex, setHintIndex] = useState(0);
 
-  const hints = hasPersistentMessage ? TAP_HINTS : IDLE_HINTS;
+  const t = useUiText();
+  const hints = hasPersistentMessage ? t.tapHints : t.idleHints;
 
   const statusText = useMemo(() => {
     if (isDragging) return null;
-    if (isDragReady) return '移動OK！';
+    if (isDragReady) return t.dragReady;
     if (loading) return null;
-    if (isListening) return '聞いてるよ！';
+    if (isListening) return t.listeningStatus;
     return null;
-  }, [isDragging, isDragReady, loading, isListening]);
+  }, [isDragging, isDragReady, loading, isListening, t]);
 
   const isIdle = enabled && !statusText;
 

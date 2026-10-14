@@ -29,3 +29,4 @@
 | [0018](0018-admin-dashboard-readonly.md) | 管理者画面は Next.js のサーバー側から読み取り専用ロールで Supabase を読む | 採用（ローカル検証済み） |
 | [0019](0019-llm-history-window.md) | LLM に渡す会話は直近 6 往復に限る | 採用 |
 | [0020](0020-hearing-tool-graph-gate.md) | 曖昧な発話には質問ツールで聞き返し、聞いてよいかと回数はグラフで決める | 採用 |
+| [0021](0021-reply-in-utterance-language.md) | 話しかけられた言語で返答し、言語を選ぶ UI は置かない | 採用 |

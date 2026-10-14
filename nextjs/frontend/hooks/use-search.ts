@@ -3,6 +3,7 @@ import type { Product, RequestAssistanceResponse } from '@/types/api';
 import { getApiUrl } from '@/lib/api';
 import { cleanAgentMessage } from '@/lib/clean-agent-message';
 import { clientLogger } from '@/lib/client-logger';
+import { followUtteranceLanguage, getUiText } from '@/lib/ui-language';
 
 export interface ConversationTurn {
   userMessage: string;
@@ -30,6 +31,8 @@ export function useSearch({ ensureContextId }: UseSearchOptions) {
       if (!text.trim() || loadingRef.current) return;
 
       const trimmed = text.trim();
+      // 返答を待つ間の表示と失敗時の文言も、いま話した言語にそろえる。
+      followUtteranceLanguage(trimmed);
       const startedAt = Date.now();
       loadingRef.current = true;
       setLoading(true);
@@ -66,11 +69,11 @@ export function useSearch({ ensureContextId }: UseSearchOptions) {
             error: data.error,
           });
           assistantMessage =
-            data.error || 'ごめんね、今うまく探せなかった…もう一度試してみて？';
+            data.error || getUiText().searchFailed;
         } else {
           const { response } = data;
           assistantMessage = cleanAgentMessage(
-            response.message || `「${trimmed}」、探してみるね！`
+            response.message || getUiText().searchingFallback(trimmed)
           );
           nextProducts = response.products ?? [];
           nextTurnId = data.turn_id ?? null;
@@ -95,8 +98,7 @@ export function useSearch({ ensureContextId }: UseSearchOptions) {
           },
         ]);
       } catch (error) {
-        const assistantMessage =
-          'ごめんね、つながらなかった…もう一度試してみて？';
+        const assistantMessage = getUiText().connectionFailed;
         clientLogger.error('search error', {
           durationMs: Date.now() - startedAt,
           error: error instanceof Error ? error.message : String(error),
