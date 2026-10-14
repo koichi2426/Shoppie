@@ -10,11 +10,13 @@ from infrastructure.gateways.langgraph.hearing import (
     MAX_HEARING_QUESTIONS,
     ask_shopper_preference_tool,
     drop_ask_when_searching,
+    has_ask_calls,
     has_search_calls,
     hearing_node,
     FORCE_SEARCH_NOTE,
     binding_for_turn,
     question_is_premature,
+    retry_language_node,
     route_after_llm,
     search_instead_node,
     with_force_search_note,
@@ -169,7 +171,10 @@ class _ScriptedLLM:
         self.tool_choices.append(binding["tool_choice"])
         result = drop_ask_when_searching(self.replies.pop(0))
         if has_search_calls(result):
-            return {"messages": result, "hearing_count": 0, "force_search": False, "searched": True}
+            return {"messages": result, "hearing_count": 0, "force_search": False, "searched": True,
+                    "language_retry": False}
+        if not has_ask_calls(result):
+            return {"messages": result, "language_retry": False}
         return {"messages": result}
 
 
@@ -182,6 +187,7 @@ def _graph(llm):
         hearing_count: int
         force_search: bool
         searched: bool
+        language_retry: bool
 
     def tool(state):
         call_id = state["messages"][-1].tool_calls[0]["id"]
@@ -192,15 +198,18 @@ def _graph(llm):
     graph.add_node("tool", tool)
     graph.add_node("hearing", hearing_node)
     graph.add_node("search_instead", search_instead_node)
+    graph.add_node("retry_language", retry_language_node)
     graph.add_edge(START, "llm_agent")
     graph.add_conditional_edges(
         "llm_agent",
         route_after_llm,
-        {"tools": "tool", "hearing": "hearing", "search_instead": "search_instead", END: END},
+        {"tools": "tool", "hearing": "hearing", "search_instead": "search_instead",
+         "retry_language": "retry_language", END: END},
     )
     graph.add_edge("tool", "llm_agent")
     graph.add_edge("hearing", END)
     graph.add_edge("search_instead", "llm_agent")
+    graph.add_edge("retry_language", "llm_agent")
     return graph.compile(checkpointer=MemorySaver())
 
 
@@ -255,3 +264,44 @@ def test_graph_searches_instead_of_premature_question():
     values = app.get_state(config).values
     assert values["force_search"] is False
     assert not any(message.id == "ai-early" for message in values["messages"])
+
+
+def test_graph_rewrites_japanese_question_to_non_japanese_utterance_once():
+    llm = _ScriptedLLM([
+        _ask("イヤホンは何に使うのかな？", "ai-ja"),
+        _ask("What will you mainly use them for, commuting or workouts?", "ai-en"),
+    ])
+    app = _graph(llm)
+    config = {"configurable": {"thread_id": "t"}}
+
+    events = list(app.stream({"messages": [HumanMessage(content="I'm looking for earphones")]}, config))
+
+    assert [next(iter(event)) for event in events] == ["llm_agent", "retry_language", "llm_agent", "hearing"]
+    assert extract_assistant_message({"complete_raw_events": events}) == (
+        "What will you mainly use them for, commuting or workouts?"
+    )
+    values = app.get_state(config).values
+    assert values["language_retry"] is False
+    assert values["hearing_count"] == 1
+    assert not any(message.id == "ai-ja" for message in values["messages"])
+
+
+def test_graph_returns_question_when_rewrite_is_still_japanese():
+    llm = _ScriptedLLM([
+        _ask("バッグは何に使う？", "ai-1"),
+        _ask("通勤・旅行どっちが近い？", "ai-2"),
+    ])
+    app = _graph(llm)
+    config = {"configurable": {"thread_id": "t"}}
+
+    events = list(app.stream({"messages": [HumanMessage(content="I need a new bag")]}, config))
+
+    assert [next(iter(event)) for event in events] == ["llm_agent", "retry_language", "llm_agent", "hearing"]
+    assert extract_assistant_message({"complete_raw_events": events}) == "通勤・旅行どっちが近い？"
+    assert app.get_state(config).values["language_retry"] is False
+
+
+def test_route_does_not_rewrite_japanese_question_to_japanese_utterance():
+    state = {"messages": [HumanMessage(content="イヤホン欲しい"), _ask("何に使う？")]}
+    assert route_after_llm(state) == "hearing"
+

@@ -17,6 +17,8 @@ from langchain_core.tools import tool
 from langgraph.graph import END
 from pydantic import BaseModel, Field
 
+from infrastructure.gateways.langgraph.reply_language import is_wrong_language, latest_utterance
+
 ASK_TOOL_NAME = "ask_shopper_preference"
 # 検索せずに続けて聞き返せる回数。3 回目には聞き取った内容で必ず検索させ、
 # 質問ばかりで商品が出てこない状態を作らない。
@@ -31,7 +33,7 @@ class AskShopperPreferenceInput(BaseModel):
     # 質問より先に置き、何が分かっているかを書いてから質問を考えさせる。
     item: str = Field(
         "",
-        description="何を買うかが決まっていれば、その品目(例: イヤホン、マグカップ)。決まっていなければ空文字。",
+        description="何を買うかが決まっていれば、その品目をユーザーの言葉のまま書く(例: イヤホン、earphones)。決まっていなければ空文字。",
     )
     known: list[Literal[KNOWN_ASPECTS]] = Field(
         default_factory=list,
@@ -96,6 +98,10 @@ def _ask_calls(message) -> list:
     return [call for call in (getattr(message, "tool_calls", None) or []) if _call_name(call) == ASK_TOOL_NAME]
 
 
+def has_ask_calls(message) -> bool:
+    return bool(_ask_calls(message))
+
+
 def has_search_calls(message) -> bool:
     calls = getattr(message, "tool_calls", None) or []
     return any(_call_name(call) != ASK_TOOL_NAME for call in calls)
@@ -155,6 +161,10 @@ def route_after_llm(state) -> str:
         # 検索を必須にした後も質問が来たら、取り消しを繰り返さず質問として返す(ループさせない)。
         if question_is_premature(last) and not state.get("force_search"):
             return "search_instead"
+        # 日本語以外の発話に日本語で聞き返したら(英語の発話の 3/7 回、実測)、1 回だけ書き直させる。
+        # 書き直しても日本語なら、往復を止めないためそのまま返す。
+        if not state.get("language_retry") and is_wrong_language(latest_utterance(messages), hearing_question(last)):
+            return "retry_language"
         return "hearing"
     return "tools"
 
@@ -163,6 +173,12 @@ def search_instead_node(state) -> dict:
     """早すぎる質問を履歴から消し、次の llm_agent で検索を必須にする。"""
     last = state.get("messages", [])[-1]
     return {"messages": [RemoveMessage(id=last.id)], "force_search": True}
+
+
+def retry_language_node(state) -> dict:
+    """発話と違う言語の質問を履歴から消し、次の llm_agent でもう一度書かせる。"""
+    last = state.get("messages", [])[-1]
+    return {"messages": [RemoveMessage(id=last.id)], "language_retry": True}
 
 
 def _text_content(message) -> str:
@@ -196,4 +212,5 @@ def hearing_node(state) -> dict:
         "messages": [replaced],
         "hearing_count": (state.get("hearing_count") or 0) + 1,
         "force_search": False,
+        "language_retry": False,
     }

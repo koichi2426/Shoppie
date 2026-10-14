@@ -1,0 +1,110 @@
+[
+  {
+    "lang": "en",
+    "kind": "ambiguous",
+    "turn": 1,
+    "utterance": "I want to buy a gift for my mom",
+    "message": "What kind of gift would suit your mom best—something practical for daily use, a treat or luxury item, or something for a hobby she enjoys?",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 3965,
+    "config_version": "8f507941abe2"
+  },
+  {
+    "lang": "en",
+    "kind": "ambiguous",
+    "turn": 1,
+    "utterance": "I want to buy a gift for my mom",
+    "message": "What kind of gift would be nice for your mom? Like something for skincare, a cozy item, a kitchen tool, or something else?",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 3913,
+    "config_version": "8f507941abe2"
+  },
+  {
+    "lang": "en",
+    "kind": "ambiguous",
+    "turn": 1,
+    "utterance": "I'm looking for earphones",
+    "message": "イヤホンは何に使うのかな？通勤・運動・リモート会議など、どんな場面で使いたい？",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 4235,
+    "config_version": "8f507941abe2"
+  },
+  {
+    "lang": "en",
+    "kind": "ambiguous",
+    "turn": 1,
+    "utterance": "Something to make working from home more comfortable",
+    "message": "What kind of thing would help most—like a chair, desk setup, lighting, or something else for comfort?",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 4007,
+    "config_version": "8f507941abe2"
+  },
+  {
+    "lang": "en",
+    "kind": "ambiguous",
+    "turn": 1,
+    "utterance": "I need a new bag",
+    "message": "バッグってどんな用途で使いたいのかな？通勤・通学、旅行、日常使いなど、どれが近い？",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 4061,
+    "config_version": "8f507941abe2"
+  },
+  {
+    "lang": "en",
+    "kind": "ambiguous",
+    "turn": 1,
+    "utterance": "any recommendations for a birthday present?",
+    "message": "What kind of gift are you thinking of? Is there a specific person or interest in mind?",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 5640,
+    "config_version": "8f507941abe2"
+  },
+  {
+    "lang": "tl",
+    "kind": "ambiguous",
+    "turn": 1,
+    "utterance": "Naghahanap ako ng earphones",
+    "message": "Para sa ano ang gusto mo ng earphones - sa commute, sports, o everyday use?",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 3822,
+    "config_version": "8f507941abe2"
+  },
+  {
+    "lang": "tl",
+    "kind": "ambiguous",
+    "turn": 1,
+    "utterance": "Kailangan ko ng bagong bag",
+    "message": "Anong uri ng bag ang hinahanap mo—para sa school, work, travel, o everyday use?",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 4106,
+    "config_version": "8f507941abe2"
+  },
+  {
+    "lang": "tl",
+    "kind": "ambiguous",
+    "turn": 1,
+    "utterance": "May maire-recommend ka bang regalo sa birthday?",
+    "message": "Para sa sinong edad at gender ang regalo? O kung mas madali, anong uri ng tao - bata, teenager, adults, seniors?",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 4454,
+    "config_version": "8f507941abe2"
+  }
+]

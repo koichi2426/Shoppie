@@ -11,9 +11,10 @@ from langchain_core.messages import HumanMessage
 from domain.services.agent_message_policy import AgentMessagePolicy
 
 # 英語で書くが、英語で返させる指示にならないよう「上の発話の言語」と書く。
+# 聞き返しの質問はツールの引数に書かれるため、返答だけでなく質問も対象だと明記する。
 REPLY_LANGUAGE_NOTE = (
-    "(Reply in the same language as the message above. "
-    "Do not answer in Japanese or English unless the message above is written in it.)"
+    "(Write your reply, and any question you ask through a tool, in the same language as the message above. "
+    "Do not use Japanese or English unless the message above is written in it.)"
 )
 
 
@@ -32,3 +33,15 @@ def with_reply_language_note(llm_messages: list) -> list:
         noted = HumanMessage(content=f"{message.content}\n{REPLY_LANGUAGE_NOTE}", id=message.id)
         return [*llm_messages[:index], noted, *llm_messages[index + 1:]]
     return llm_messages
+
+
+def latest_utterance(messages: list) -> str:
+    for message in reversed(messages):
+        if isinstance(message, HumanMessage):
+            return message.content if isinstance(message.content, str) else ""
+    return ""
+
+
+def is_wrong_language(utterance: str, text: str) -> bool:
+    """日本語以外の発話に、日本語で書いた文。英語とタガログ語のような同じ文字の言語どうしは区別できない。"""
+    return needs_language_note(utterance) and AgentMessagePolicy.is_japanese(text)
