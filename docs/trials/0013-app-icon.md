@@ -1,7 +1,7 @@
 # T-0013: ホーム画面のアイコンを、全端末で崩さずに出すには
 
 - 状態: 解決
-- 試行回数: 6(うち破棄 1)
+- 試行回数: 7(うち破棄 1)
 - 関連 ADR: なし
 - 関連: [T-0014](0014-hosting.md)
 
@@ -17,6 +17,7 @@
 | 4 | 2026-07-02 | `apple-touch-icon` を黒の不透過 PNG にする | — | 成功 | iOS は透過を白で埋める | 端末ごとに揃える | 6090639 |
 | 5 | 2026-07-02 | ブラウザ・iOS・Android ごとにサイズと背景を作り、metadata で明示する | `app/manifest.ts` | 成功 | — | — | 432a2e5 |
 | 6 | 2026-07-02 | 生成をビルド(prebuild)から外し、生成物をリポジトリに入れる | — | 成功 | Vercel のビルドには Pillow が無い | — | e2ecdb3 |
+| 7 | 2026-10-15 | iPhone でアイコンが出ない報告を受け、ルート直下に `apple-touch-icon.png`(と `-precomposed`)を置き、`apple-touch-icon` の指定を 180px の 1 枚に絞って `?v=2` を付ける。16px だけだった `favicon.ico` に 32・48px も入れる | 本番で `/apple-touch-icon.png`・`/apple-touch-icon-precomposed.png` が 404、`favicon.ico` は 16x16 の 1 枚だけだった(curl で確認) | 未判定 | iOS Safari は `<link>` の指定と別に、ルート直下の既定名を取りにいく場面がある。生成スクリプトは基準画像を 16px にしていたため、Pillow が大きいサイズを書けていなかった | 実機で確かめる | fix/ios-apple-touch-icon |
 
 ## いまの結論
 端末ごとに不透過の画像を用意する形。アイコンを変えるときは、ローカルで `gen:icons` を実行する。
