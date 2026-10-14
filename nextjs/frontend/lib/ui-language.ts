@@ -39,7 +39,9 @@ const JA_TEXT = {
   searchFailed: 'ごめんね、今うまく探せなかった…もう一度試してみて？',
   connectionFailed: 'ごめんね、つながらなかった…もう一度試してみて？',
   searchingFallback: (text: string) => `「${text}」、探してみるね！`,
-  micBlocked: 'マイクの利用がブロックされています。SafariやChromeで開いてください',
+  micBlockedInApp: 'このアプリ内ではマイクが使えません。SafariやChromeで開いてください',
+  micBlocked: 'マイクが許可されていません。ブラウザの設定で、このサイトのマイクを許可してね',
+  speechServiceUnavailable: '音声入力を始められませんでした。端末の設定で音声入力がオンになっているか確認してね',
   micUnavailable: 'マイクにアクセスできませんでした',
 };
 
@@ -77,7 +79,9 @@ const EN_TEXT: UiText = {
   connectionFailed: "Sorry, I couldn't connect… could you try again?",
   // 英語以外(タガログ語など)の発話にも使うので、別の言語の文を混ぜず発話をそのまま示す。
   searchingFallback: (text: string) => `"${text}" 🔍`,
-  micBlocked: 'Microphone access is blocked. Please open this page in Safari or Chrome',
+  micBlockedInApp: "The microphone can't be used inside this app. Please open this page in Safari or Chrome",
+  micBlocked: 'Microphone access is not allowed. Please allow the microphone for this site in your browser settings',
+  speechServiceUnavailable: "Couldn't start voice input. Please check that dictation is turned on in your device settings",
   micUnavailable: 'Could not access the microphone',
 };
 
@@ -137,13 +141,33 @@ export function followUtteranceLanguage(text: string) {
   listeners.forEach((listener) => listener());
 }
 
+// Safari の音声認識は、言語と地域の組み合わせが対応表に無いと service-not-allowed を返す
+// (例: iPhone の言語が英語・地域が日本だと en-JP になる)。英語は対応の多い地域だけ残し、ほかは en-US にする。
+const ENGLISH_REGIONS = new Set(['US', 'GB', 'AU', 'CA', 'IN', 'IE', 'NZ', 'SG', 'ZA']);
+
+function normalizeSpeechTag(tag: string): string {
+  const [language, region] = tag.split('-');
+  if (language.toLowerCase() !== 'en') return tag;
+  return region && ENGLISH_REGIONS.has(region.toUpperCase()) ? `en-${region.toUpperCase()}` : 'en-US';
+}
+
 /**
- * Web Speech API に渡す言語タグ。日本語でなければ、ブラウザの言語のうち日本語以外の
- * 最初のもの(例: fil-PH)を使い、無ければ英語にする。
+ * Web Speech API に渡す言語タグの候補を、使いたい順に返す。日本語なら ja-JP。
+ * そうでなければブラウザの言語のうち日本語以外のもの、en-US、最後に ja-JP。
+ * 先頭の言語が端末で使えなかったときに、次の候補で始め直すために使う。
  */
-export function speechRecognitionLang(): string {
-  if (getUiLanguage() === 'ja') return 'ja-JP';
-  return browserLanguages().find((tag) => !tag.toLowerCase().startsWith('ja')) ?? 'en-US';
+export function speechRecognitionLangs(): string[] {
+  if (getUiLanguage() === 'ja') return ['ja-JP'];
+  const preferred = browserLanguages()
+    .filter((tag) => !tag.toLowerCase().startsWith('ja'))
+    .map(normalizeSpeechTag);
+  return [...new Set([...preferred, 'en-US', 'ja-JP'])];
+}
+
+/** Instagram・Facebook・LINE のアプリ内ブラウザ。マイクが使えないことが多い。 */
+export function isInAppBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
 }
 
 export function subscribeUiLanguage(listener: () => void) {
