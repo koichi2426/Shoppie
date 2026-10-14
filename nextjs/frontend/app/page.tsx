@@ -9,6 +9,7 @@ import { useContextId } from '@/hooks/use-context-id';
 import { useInteractionEvents } from '@/hooks/use-interaction-events';
 import { useSearch } from '@/hooks/use-search';
 import { useSpeechRecognition } from '@/hooks/use-speech-recognition';
+import { useUiText } from '@/hooks/use-ui-text';
 import { deleteContext } from '@/lib/api';
 import { clientLogger } from '@/lib/client-logger';
 
@@ -45,6 +46,7 @@ export default function Home() {
   const [textInput, setTextInput] = useState("");
   const [resetting, setResetting] = useState(false);
   const { ensureContextId, resetContextId } = useContextId();
+  const t = useUiText();
   const {
     turns,
     pendingUserMessage,
@@ -172,7 +174,7 @@ export default function Home() {
             Shoppie
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-white/55 leading-relaxed">
-            お買い物エージェント
+            {t.tagline}
           </p>
         </header>
 
@@ -186,7 +188,7 @@ export default function Home() {
             />
           ) : (
             <p className="text-yellow-400/90 text-sm text-center mb-6">
-              音声入力はこのブラウザでは使えません
+              {t.voiceUnsupported}
             </p>
           )}
 
@@ -208,7 +210,7 @@ export default function Home() {
                 type="text"
                 value={textInput}
                 onChange={(e) => setTextInput(e.target.value)}
-                placeholder="キーボードで話しかける"
+                placeholder={t.landingPlaceholder}
                 disabled={loading}
                 className="flex-1 bg-transparent text-white placeholder-gray-500 px-1 py-2.5 text-sm focus:outline-none disabled:opacity-50"
               />
@@ -217,7 +219,7 @@ export default function Home() {
                 disabled={loading || !textInput.trim()}
                 className="px-4 py-2 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 text-white font-semibold text-sm hover:from-cyan-400 hover:to-purple-400 transition-all disabled:opacity-35 disabled:cursor-not-allowed shrink-0"
               >
-                送信
+                {t.send}
               </button>
             </div>
           </form>

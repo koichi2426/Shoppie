@@ -1,5 +1,6 @@
 'use client';
 
+import { useUiText } from '@/hooks/use-ui-text';
 import { useRef } from 'react';
 import { AgentSpeechBubble } from '@/components/shoppie/agent-speech-bubble';
 import { ShoppieMascot, ShoppieSpeechBubble } from '@/components/shoppie/shoppie-mascot';
@@ -25,6 +26,7 @@ export function ShoppieHeroCharacter({
   disabled = false,
   onTap,
 }: ShoppieHeroCharacterProps) {
+  const t = useUiText();
   const { text, showBubble, isHint } = useCharacterHints({
     isListening,
     loading,
@@ -100,7 +102,7 @@ export function ShoppieHeroCharacter({
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         disabled={disabled}
-        aria-label={isListening ? '音声入力を停止' : 'Shoppieに話しかける'}
+        aria-label={isListening ? t.stopVoiceInput : t.talkToShoppie}
         onContextMenu={(e) => e.preventDefault()}
         style={{ touchAction: 'manipulation' }}
         className={`group relative rounded-full transition-transform duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-cyan-400/40 shoppie-no-select ${motionClass} ${

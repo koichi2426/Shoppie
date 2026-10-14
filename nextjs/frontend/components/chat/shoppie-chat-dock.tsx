@@ -1,5 +1,6 @@
 'use client';
 
+import { useUiText } from '@/hooks/use-ui-text';
 import { useEffect, useRef, useState } from 'react';
 import {
   AgentSpeechBubble,
@@ -53,6 +54,7 @@ export function ShoppieChatDock({
   speechMode = 'hint',
   speechKey = 'idle',
 }: ShoppieChatDockProps) {
+  const t = useUiText();
   const [entered, setEntered] = useState(false);
   const {
     position,
@@ -182,16 +184,16 @@ export function ShoppieChatDock({
       disabled={disabled}
       aria-label={
         isDragging
-          ? 'キャラクターを移動中'
+          ? t.movingCharacter
           : isDragReady
-            ? '指を動かして移動'
+            ? t.dragToMove
             : isListening
-              ? '音声入力を停止'
+              ? t.stopVoiceInput
               : showAgentBubble
                 ? speechMode === 'loading'
-                ? 'Shoppieが応答中'
+                ? t.shoppieResponding
                   : `Shoppie: ${speechText}`
-                : 'Shoppieに話しかける（長押しで移動）'
+                : t.talkToShoppieMovable
       }
       onContextMenu={(e) => e.preventDefault()}
       className={`fixed z-50 flex flex-col items-center justify-end shoppie-no-select cursor-pointer bg-transparent border-0 p-0 ${

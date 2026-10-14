@@ -3,6 +3,7 @@
 import { useMemo, useRef } from 'react';
 import type { ConversationTurn } from '@/hooks/use-search';
 import type { Product } from '@/types/api';
+import { useUiText } from '@/hooks/use-ui-text';
 import { useChatAutoScroll } from '@/hooks/use-chat-auto-scroll';
 import { ChatInputBar } from '@/components/chat/chat-input-bar';
 import { ProductGrid } from '@/components/chat/chat-product-card';
@@ -43,6 +44,7 @@ export function ChatScreen({
   resetDisabled = false,
   onProductOpen,
 }: ChatScreenProps) {
+  const t = useUiText();
   const lastTurnIndex = turns.length - 1;
   const latestTurn = !pendingUserMessage && turns.length > 0 ? turns[lastTurnIndex] : null;
   const latestTurnAnchorRef = useRef<HTMLElement>(null);
@@ -114,7 +116,7 @@ export function ChatScreen({
         <div ref={contentRef} className="space-y-5">
         {turns.length === 0 && !pendingUserMessage && (
           <p className="text-sm text-white/35 text-center leading-relaxed pt-8">
-            Shoppie に話しかけてね♪
+            {t.emptyChat}
           </p>
         )}
 
@@ -127,7 +129,7 @@ export function ChatScreen({
                 : undefined
             }
             className="space-y-3 pb-4 border-b border-white/[0.07] last:border-b-0 last:pb-0"
-            aria-label={`あなたの発言と検索結果 ${index + 1}`}
+            aria-label={t.turnLabel(index + 1)}
           >
             <div className="flex justify-end">
               <p className="max-w-[85%] rounded-2xl rounded-br-md bg-cyan-500/15 border border-cyan-400/15 px-3.5 py-2 text-sm text-white/80 whitespace-pre-wrap break-words">
@@ -151,7 +153,7 @@ export function ChatScreen({
           <section
             ref={latestTurnAnchorRef}
             className="space-y-3"
-            aria-label="送信中の発言"
+            aria-label={t.pendingUtterance}
           >
             <div className="flex justify-end">
               <p className="max-w-[85%] rounded-2xl rounded-br-md bg-cyan-500/20 border border-cyan-400/20 px-4 py-2.5 text-sm text-white/95 whitespace-pre-wrap break-words">
@@ -165,7 +167,7 @@ export function ChatScreen({
           <section
             ref={!pendingUserMessage ? latestTurnAnchorRef : undefined}
             className="space-y-3"
-            aria-label="音声入力中の発言"
+            aria-label={t.listeningUtterance}
           >
             <div className="flex justify-end">
               <p className="max-w-[85%] rounded-2xl rounded-br-md bg-cyan-500/20 border border-cyan-400/20 px-4 py-2.5 text-sm text-white/95 whitespace-pre-wrap break-words animate-pulse">
