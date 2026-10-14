@@ -122,7 +122,7 @@ class RequestAssistanceUseCase:
         if isinstance(agent_result.parsed_tool_content, list):
             curated_items = self._product_curation.curate(agent_result.parsed_tool_content)
 
-        message = agent_result.assistant_message or f"「{utterance.text.value}」、探してみるね！"
+        message = agent_result.assistant_message or self._agent_message_policy.fallback_for(utterance.text.value)
         message = self._agent_message_policy.compact(message, len(curated_items))
 
         agent_response = self._agent_response_assembly.build(message, curated_items)

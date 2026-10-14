@@ -52,6 +52,7 @@ from infrastructure.gateways.langgraph.tool_result_summary import (
     messages_for_llm,
 )
 from infrastructure.gateways.langgraph.llm_context_log import log_llm_context
+from infrastructure.gateways.langgraph.reply_language import REPLY_LANGUAGE_NOTE, with_reply_language_note
 from infrastructure.gateways.langgraph.hearing import (
     ASK_TOOL_NAME,
     MAX_HEARING_QUESTIONS,
@@ -122,9 +123,15 @@ def build_shopping_system_prompt() -> str:
 あなたは「Shoppie（ショッピー）」という名前の、かわいくて明るいショッピングの相棒です。
 ユーザーと一緒にお買い物を楽しむような、親しみやすい口調で話してください。
 
+言語:
+- 返答と質問は、ユーザーの最新の発話と同じ言語で書いてください（英語なら英語、タガログ語ならタガログ語）。言語の切り替えは確認せず、そのまま従ってください。
+- このプロンプトの例文は日本語ですが、日本語以外で話しかけられたら同じ意味をその言語で書いてください。
+- 検索するモールは日本のサイトです。検索ツールの keyword は、ユーザーの言語に関わらず、日本の通販で使われる日本語の商品名に訳してください（固有名詞・ブランド名・型番はそのまま）。
+- 文字数の目安は日本語のものです。ほかの言語でも同じ量（1〜3文）に収めてください。
+
 口調:
 - 一人称は「わたし」または「Shoppie」
-- 語尾は「〜だよ」「〜ね」「〜かな？」など柔らかく
+- 語尾は「〜だよ」「〜ね」「〜かな？」など柔らかく（日本語以外では、その言語の親しみやすいくだけた口調）
 - 堅い敬語や店員のような丁寧語の使いすぎは避ける
 - 絵文字は返答に最大1つまで（なくてもよい）
 
@@ -289,6 +296,7 @@ def build_agent_config_version() -> str:
             for tool in [*SHOPPING_TOOLS, ask_shopper_preference_tool]
         ],
         "max_hearing_questions": MAX_HEARING_QUESTIONS,
+        "reply_language_note": REPLY_LANGUAGE_NOTE,
         "llm_title_chars": MAX_LLM_TITLE_CHARS,
         "llm_fields": list(LLM_COMPARISON_FIELDS),
     }
@@ -321,7 +329,9 @@ def llm_node(state: State, config: RunnableConfig):
     binding = binding_for_turn(SHOPPING_TOOLS, state)
     agent = prompt | llm.bind_tools(binding["tools"], tool_choice=binding["tool_choice"])
     thread_id = config.get("configurable", {}).get("thread_id", "unknown")
-    llm_messages = with_force_search_note(messages_for_llm(state.get("messages", [])), state)
+    llm_messages = with_reply_language_note(
+        with_force_search_note(messages_for_llm(state.get("messages", [])), state)
+    )
     log_llm_context(thread_id, llm_messages)
     result = drop_ask_when_searching(agent.invoke({"messages": llm_messages}))
     if has_search_calls(result):

@@ -5,6 +5,11 @@ from domain.entities.conversation_thread import (
     new_conversation_thread,
 )
 from domain.value_objects.user_utterance import new_user_utterance
+from domain.services.agent_message_policy import (
+    PRODUCT_LIST_FALLBACK,
+    PRODUCT_LIST_FALLBACK_NON_JAPANESE,
+    AgentMessagePolicy,
+)
 from domain.services.agent_response_assembly import AgentResponseAssemblyService
 from domain.services.product_assembly import ProductAssemblyService
 from domain.value_objects.agent_message import new_agent_message
@@ -121,3 +126,40 @@ def test_turn_completed_event_counts_marketplaces():
     data = event.to_dict()
     assert data["product_count"] == 3
     assert data["marketplace_counts"] == {"unknown": 1, "yahoo": 2}
+
+
+def test_message_policy_keeps_two_english_sentences_without_clipping():
+    message = (
+        "I found some wireless earbuds that work well for commuting. "
+        "Most of them have noise cancelling and long battery life. "
+        "Do you want me to narrow it down to ones under 10,000 yen?"
+    )
+    compacted = AgentMessagePolicy().compact(message, product_count=5)
+    assert compacted == (
+        "I found some wireless earbuds that work well for commuting. "
+        "Most of them have noise cancelling and long battery life."
+    )
+
+
+def test_message_policy_does_not_split_english_decimals():
+    message = "This one is rated 4.5 by buyers! Want a cheaper one?"
+    assert AgentMessagePolicy().compact(message, product_count=3) == message
+
+
+def test_message_policy_keeps_japanese_limit_and_fallback():
+    policy = AgentMessagePolicy()
+    assert policy.compact("A 1,980円\nB 2,980円", product_count=2) == PRODUCT_LIST_FALLBACK
+    assert policy.compact("A is ¥1,980 and B is ¥2,980.", product_count=2) == PRODUCT_LIST_FALLBACK_NON_JAPANESE
+
+
+def test_message_policy_keeps_users_language_when_dropping_product_list():
+    message = "Heto ang mga nahanap ko!\n1. Earphone A ¥1,980\n2. Earphone B ¥2,980\nGusto mo ba ng may noise cancelling?"
+    assert AgentMessagePolicy().compact(message, product_count=2) == (
+        "Heto ang mga nahanap ko! Gusto mo ba ng may noise cancelling?"
+    )
+
+
+def test_message_policy_fallback_follows_utterance_language():
+    policy = AgentMessagePolicy()
+    assert policy.fallback_for("イヤホン") == "「イヤホン」、探してみるね！"
+    assert policy.fallback_for("murang earphones") == '"murang earphones" 🔍'
