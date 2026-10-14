@@ -59,8 +59,10 @@ from infrastructure.gateways.langgraph.hearing import (
     ask_shopper_preference_tool,
     binding_for_turn,
     drop_ask_when_searching,
+    has_ask_calls,
     has_search_calls,
     hearing_node,
+    retry_language_node,
     route_after_llm,
     search_instead_node,
     with_force_search_note,
@@ -318,6 +320,8 @@ class State(TypedDict):
     force_search: bool
     # この会話で一度でも検索したか。検索するまでは質問か検索のどちらかを必ず呼ばせる。
     searched: bool
+    # 発話と違う言語の質問を書き直させたか。書き直しは往復ごとに 1 回まで。
+    language_retry: bool
 
 # ----------------------------
 # Claudeにプロンプトと履歴を渡すノード
@@ -335,7 +339,11 @@ def llm_node(state: State, config: RunnableConfig):
     log_llm_context(thread_id, llm_messages)
     result = drop_ask_when_searching(agent.invoke({"messages": llm_messages}))
     if has_search_calls(result):
-        return {"messages": result, "hearing_count": 0, "force_search": False, "searched": True}
+        return {"messages": result, "hearing_count": 0, "force_search": False, "searched": True,
+                "language_retry": False}
+    if not has_ask_calls(result):
+        # 書き直させた後に質問以外の返答で往復が終わっても、次の往復で書き直しを使えるように戻す。
+        return {"messages": result, "language_retry": False}
     return {"messages": result}
 
 
@@ -464,15 +472,18 @@ def build_graph():
     graph.add_node("tool", tool_node)
     graph.add_node("hearing", hearing_node)
     graph.add_node("search_instead", search_instead_node)
+    graph.add_node("retry_language", retry_language_node)
     graph.add_edge(START, "llm_agent")
     graph.add_conditional_edges("llm_agent", route_after_llm, {
         "tools": "tool",
         "hearing": "hearing",
         "search_instead": "search_instead",
+        "retry_language": "retry_language",
         END: END,
     })
     graph.add_edge("hearing", END)
     graph.add_edge("search_instead", "llm_agent")
+    graph.add_edge("retry_language", "llm_agent")
     graph.add_conditional_edges("tool", route_after_tool, {
         "llm_agent": "llm_agent",
         END: END,
