@@ -27,12 +27,9 @@ export const metadata: Metadata = {
       { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     shortcut: [{ url: "/favicon.ico" }],
-    apple: [
-      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
-      { url: "/icons/apple-touch-icon-152.png", sizes: "152x152", type: "image/png" },
-      { url: "/icons/apple-touch-icon-167.png", sizes: "167x167", type: "image/png" },
-      { url: "/icons/apple-touch-icon-180.png", sizes: "180x180", type: "image/png" },
-    ],
+    // iOS は 180px を 1 枚あれば縮小して使う。同じサイズを別 URL で並べない。
+    // ?v= は、取り損ねたアイコンを端末側にキャッシュした iPhone に取り直させるため
+    apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,

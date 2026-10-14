@@ -9,7 +9,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "assets" / "shoppie-icon-source.png"
-PUBLIC_ICONS = ROOT / "public" / "icons"
+PUBLIC_DIR = ROOT / "public"
+PUBLIC_ICONS = PUBLIC_DIR / "icons"
 APP_DIR = ROOT / "app"
 
 # ブラウザタブ用（円の外は透過）
@@ -109,11 +110,11 @@ def main() -> None:
 
     # Next.js 既定の favicon / tab icon
     _save_png(APP_DIR / "icon.png", browser_icons[1])  # 32x32
-    browser_icons[0].save(
+    # Pillow の ICO は基準画像より大きいサイズを書けないため、最大の 48px から縮小して詰める
+    browser_icons[-1].save(
         APP_DIR / "favicon.ico",
         format="ICO",
         sizes=[(16, 16), (32, 32), (48, 48)],
-        append_images=browser_icons[1:],
     )
     print(f"Wrote {APP_DIR / 'favicon.ico'} (16, 32, 48)")
 
@@ -122,6 +123,10 @@ def main() -> None:
         _save_png(PUBLIC_ICONS / f"apple-touch-icon-{size}.png", icon)
         if size == 180:
             _save_png(APP_DIR / "apple-icon.png", icon)
+            # iOS Safari は <link> と別にルート直下の既定名も取りにいく(お気に入り・共有など)。
+            # ここが 404 だとアイコンの代わりに頭文字のタイルが出る
+            _save_png(PUBLIC_DIR / "apple-touch-icon.png", icon)
+            _save_png(PUBLIC_DIR / "apple-touch-icon-precomposed.png", icon)
 
     for size in PWA_SIZES:
         icon = _render(size, outside="black")
