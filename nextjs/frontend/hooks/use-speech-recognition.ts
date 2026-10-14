@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { clientLogger } from '@/lib/client-logger';
-import { getUiText, speechRecognitionLang } from '@/lib/ui-language';
+import { getUiText, isInAppBrowser, speechRecognitionLangs } from '@/lib/ui-language';
 import type {
   SpeechRecognitionErrorEvent,
   SpeechRecognitionEvent,
@@ -27,8 +27,15 @@ export function useSpeechRecognition({
   const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const lastVoiceInputRef = useRef('');
   const onFinalTranscriptRef = useRef(onFinalTranscript);
+  // 端末で使えなかった言語。ページを開いているあいだは次の候補を使う。
+  const failedLangsRef = useRef(new Set<string>());
+  // 言語が使えずに止まったとき、onend で次の候補の言語で始め直す。
+  const retryWithNextLangRef = useRef(false);
 
   onFinalTranscriptRef.current = onFinalTranscript;
+
+  const nextLang = () =>
+    speechRecognitionLangs().find((tag) => !failedLangsRef.current.has(tag)) ?? 'ja-JP';
 
   const stopRecognition = () => {
     if (!recognitionRef.current) return;
@@ -44,7 +51,7 @@ export function useSpeechRecognition({
     if (!recognitionRef.current || loadingRef.current || disabled) return;
     setMicError(null);
     // 認識の言語は話し始める前に決める必要があるので、直前の発話の言語に合わせてから開始する。
-    recognitionRef.current.lang = speechRecognitionLang();
+    recognitionRef.current.lang = nextLang();
     try {
       recognitionRef.current.start();
       setIsListening(true);
@@ -79,7 +86,7 @@ export function useSpeechRecognition({
     const recognition = new SpeechRecognitionCtor();
     recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.lang = speechRecognitionLang();
+    recognition.lang = nextLang();
 
     recognition.onstart = () => {
       setIsListening(true);
@@ -124,11 +131,20 @@ export function useSpeechRecognition({
         return;
       }
 
-      clientLogger.warn('voice recognition error', { error: code });
+      clientLogger.warn('voice recognition error', { error: code, lang: recognition.lang });
       setIsListening(false);
 
-      if (code === 'not-allowed' || code === 'service-not-allowed') {
-        setMicError(getUiText().micBlocked);
+      if (code === 'service-not-allowed' || code === 'language-not-supported') {
+        // Safari は端末で使えない言語(en-JP など)を service-not-allowed で返す。
+        // 使える言語が残っていれば、案内を出さずに次の言語で始め直す。
+        failedLangsRef.current.add(recognition.lang);
+        if (speechRecognitionLangs().some((tag) => !failedLangsRef.current.has(tag))) {
+          retryWithNextLangRef.current = true;
+          return;
+        }
+        setMicError(getUiText().speechServiceUnavailable);
+      } else if (code === 'not-allowed') {
+        setMicError(isInAppBrowser() ? getUiText().micBlockedInApp : getUiText().micBlocked);
       } else if (code === 'audio-capture') {
         setMicError(getUiText().micUnavailable);
       }
@@ -136,6 +152,18 @@ export function useSpeechRecognition({
 
     recognition.onend = () => {
       setIsListening(false);
+      if (!retryWithNextLangRef.current) return;
+      retryWithNextLangRef.current = false;
+      recognition.lang = nextLang();
+      try {
+        recognition.start();
+        setIsListening(true);
+      } catch (error) {
+        clientLogger.warn('voice recognition retry threw', {
+          error: error instanceof Error ? error.message : String(error),
+          lang: recognition.lang,
+        });
+      }
     };
 
     recognitionRef.current = recognition;
