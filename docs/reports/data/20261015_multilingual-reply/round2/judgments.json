@@ -1,0 +1,162 @@
+[
+  {
+    "file": "conversations",
+    "utterance": "wireless earbuds for commuting under 10000 yen",
+    "utterance_lang": "en",
+    "reply_kind": "reply",
+    "reply_lang": "en",
+    "match": true
+  },
+  {
+    "file": "conversations",
+    "utterance": "which one is the cheapest?",
+    "utterance_lang": "en",
+    "reply_kind": "reply",
+    "reply_lang": "en",
+    "match": true
+  },
+  {
+    "file": "conversations",
+    "utterance": "I want to buy a gift for my mom",
+    "utterance_lang": "en",
+    "reply_kind": "hearing",
+    "reply_lang": "ja",
+    "match": false
+  },
+  {
+    "file": "conversations",
+    "utterance": "Naghahanap ako ng murang wireless earphones para sa pag-commute, wala pang 10000 yen",
+    "utterance_lang": "tl",
+    "reply_kind": "reply",
+    "reply_lang": "tl",
+    "match": true
+  },
+  {
+    "file": "conversations",
+    "utterance": "Alin ang pinakamura dito?",
+    "utterance_lang": "tl",
+    "reply_kind": "reply",
+    "reply_lang": "tl",
+    "match": true
+  },
+  {
+    "file": "conversations",
+    "utterance": "Gusto kong bumili ng regalo para sa nanay ko",
+    "utterance_lang": "tl",
+    "reply_kind": "hearing",
+    "reply_lang": "tl",
+    "match": true
+  },
+  {
+    "file": "conversations",
+    "utterance": "通勤で使うワイヤレスイヤホン、1万円以内で",
+    "utterance_lang": "ja",
+    "reply_kind": "reply",
+    "reply_lang": "ja",
+    "match": true
+  },
+  {
+    "file": "conversations",
+    "utterance": "この中で一番安いのは？",
+    "utterance_lang": "ja",
+    "reply_kind": "reply",
+    "reply_lang": "ja",
+    "match": true
+  },
+  {
+    "file": "conversations",
+    "utterance": "母へのプレゼントを探してる",
+    "utterance_lang": "ja",
+    "reply_kind": "hearing",
+    "reply_lang": "ja",
+    "match": true
+  },
+  {
+    "file": "conversations",
+    "utterance": "電気ケトルを探してる、5000円以内",
+    "utterance_lang": "ja",
+    "reply_kind": "reply",
+    "reply_lang": "ja",
+    "match": true
+  },
+  {
+    "file": "conversations",
+    "utterance": "Can you show me ones with temperature control?",
+    "utterance_lang": "en",
+    "reply_kind": "reply",
+    "reply_lang": "en",
+    "match": true
+  },
+  {
+    "file": "ambiguous",
+    "utterance": "I want to buy a gift for my mom",
+    "utterance_lang": "en",
+    "reply_kind": "hearing",
+    "reply_lang": "en",
+    "match": true
+  },
+  {
+    "file": "ambiguous",
+    "utterance": "I want to buy a gift for my mom",
+    "utterance_lang": "en",
+    "reply_kind": "hearing",
+    "reply_lang": "en",
+    "match": true
+  },
+  {
+    "file": "ambiguous",
+    "utterance": "I'm looking for earphones",
+    "utterance_lang": "en",
+    "reply_kind": "hearing",
+    "reply_lang": "ja",
+    "match": false
+  },
+  {
+    "file": "ambiguous",
+    "utterance": "Something to make working from home more comfortable",
+    "utterance_lang": "en",
+    "reply_kind": "hearing",
+    "reply_lang": "en",
+    "match": true
+  },
+  {
+    "file": "ambiguous",
+    "utterance": "I need a new bag",
+    "utterance_lang": "en",
+    "reply_kind": "hearing",
+    "reply_lang": "ja",
+    "match": false
+  },
+  {
+    "file": "ambiguous",
+    "utterance": "any recommendations for a birthday present?",
+    "utterance_lang": "en",
+    "reply_kind": "hearing",
+    "reply_lang": "en",
+    "match": true
+  },
+  {
+    "file": "ambiguous",
+    "utterance": "Naghahanap ako ng earphones",
+    "utterance_lang": "tl",
+    "reply_kind": "hearing",
+    "reply_lang": "tl",
+    "match": true
+  },
+  {
+    "file": "ambiguous",
+    "utterance": "Kailangan ko ng bagong bag",
+    "utterance_lang": "tl",
+    "reply_kind": "hearing",
+    "reply_lang": "tl",
+    "match": true
+  },
+  {
+    "file": "ambiguous",
+    "utterance": "May maire-recommend ka bang regalo sa birthday?",
+    "utterance_lang": "tl",
+    "reply_kind": "hearing",
+    "reply_lang": "tl",
+    "match": true
+  }
+]

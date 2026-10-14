@@ -51,6 +51,7 @@ Claude Code がこのリポジトリで作業する際のガイドです。詳�
 
 ### 見直しの記録
 
+- 2026-10-15: 本番で、検索した後の返答は英語・タガログ語・日本語とも発話の言語で返ったが、英語の聞き返しは 3/7 回が日本語だった。日本語以外の発話に日本語で聞き返したら、グラフで 1 回だけ書き直させるようにした([ADR-0021](docs/adr/0021-reply-in-utterance-language.md)、[T-0019 回2・3](docs/trials/0019-multilingual-conversation.md))
 - 2026-10-14: 日本語以外の発話には同じ言語で返すようにした。画面の固定文言(日本語・英語)と音声認識の言語は、ブラウザの言語と発話の文字種で切り替え、選ぶ UI は置かない。返答の言語はまだ測っていない([ADR-0021](docs/adr/0021-reply-in-utterance-language.md)、[T-0019 回1](docs/trials/0019-multilingual-conversation.md))
 - 2026-10-13: 欲しいものが曖昧な発話では、検索の前に質問ツールで 1 点ずつ聞き返すようにした。聞いてよいかと回数(2 回まで)はプロンプトではなくグラフで決める。曖昧な発話の聞き返し63/63回、具体的な発話の即検索44/63回([ADR-0020](docs/adr/0020-hearing-tool-graph-gate.md)、[T-0015 回10〜13](docs/trials/0015-KEY-ambiguous-shopper.md))
 - 2026-10-09: セキュリティ監査(ソースのみ、quick)で出た要検証の候補のうち 3 件を直した。LLM に渡す会話を直近 6 往復に限った([ADR-0019](docs/adr/0019-llm-history-window.md))。モール検索の通信例外から認証情報が流れないようにした。Supabase への DB 接続で証明書とホスト名を検証するようにした([T-0018](docs/trials/0018-anonymous-surface-protection.md))

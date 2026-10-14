@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>日本語以外で話しかけると、Shoppie はその言語で返すか — 実験レポート</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #172b3a;
+  --muted: #586b79;
+  --line: #dce4e9;
+  --accent: #176b69;
+  --paper: #ffffff;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: #f4f7f8;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", Meiryo, sans-serif;
+  font-size: 16px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: #104c4a; }
+a:focus-visible, .table-scroll:focus-visible { outline: 3px solid #55aaa5; outline-offset: 4px; }
+.skip-link { position: absolute; top: -100px; left: 1rem; background: white; padding: .5rem 1rem; }
+.skip-link:focus { top: 1rem; }
+.page { max-width: 1200px; margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+.page-header { border-bottom: 1px solid var(--line); margin-bottom: 2rem; padding-bottom: 1rem; }
+.eyebrow { margin: 0 0 .3rem; font-size: .75rem; color: var(--muted); letter-spacing: .12em; }
+.page-header p:last-child { margin: 0; font-size: .88rem; color: var(--muted); }
+.layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 2rem; align-items: start; }
+.toc { position: sticky; top: 1.5rem; max-height: calc(100vh - 3rem); overflow-y: auto; font-size: .83rem; }
+.toc h2 { margin: 0 0 .6rem; font-size: .85rem; }
+.toc ul { list-style: none; padding: 0; margin: 0; }
+.toc li { margin: 0 0 .4rem; line-height: 1.6; }
+.toc .nested { padding-left: .9rem; font-size: .78rem; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--accent); text-decoration: underline; }
+article { min-width: 0; background: var(--paper); padding: 2rem 2.5rem; border: 1px solid var(--line); border-radius: 8px; }
+h1 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.5; letter-spacing: .01em; margin: 0 0 1.25rem; }
+article h2 { font-size: 1.35rem; line-height: 1.5; margin: 2.5rem 0 1rem; padding-bottom: .4rem; border-bottom: 2px solid var(--line); }
+article h3 { font-size: 1.08rem; margin: 1.8rem 0 .8rem; line-height: 1.6; }
+article h4, article h5, article h6 { margin: 1.5rem 0 .6rem; }
+p { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.4rem; margin: 0 0 1.2rem; }
+li { margin-bottom: .5rem; }
+li > p { margin-bottom: .5rem; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86em; padding: .1em .3em; background: #edf2f5; border-radius: 3px; }
+pre { padding: 1rem; background: #edf2f5; border: 1px solid var(--line); border-radius: 5px; overflow-x: auto; line-height: 1.6; }
+pre code { padding: 0; background: none; overflow-wrap: normal; white-space: pre; }
+.table-scroll { max-width: 100%; overflow-x: auto; margin: 1.4rem 0; }
+table { width: 100%; border-collapse: collapse; font-size: .83rem; line-height: 1.7; }
+th, td { padding: .65rem .75rem; text-align: left; vertical-align: top; border: 1px solid var(--line); }
+th { background: #eaf2f3; font-weight: 600; }
+tbody tr:nth-child(even) { background: #f8fafb; }
+td code { word-break: break-all; }
+img { display: block; max-width: 100%; height: auto; margin: 1.5rem auto; }
+blockquote { border-left: 4px solid var(--accent); padding: .6rem 1rem; margin: 1rem 0; background: #f2f7f7; }
+blockquote p:last-child { margin-bottom: 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+.page-footer { margin-top: 1.5rem; color: var(--muted); font-size: .78rem; }
+@media (max-width: 900px) {
+  .page { padding: 1.5rem 1rem 2rem; }
+  .layout { display: block; }
+  .toc { position: static; max-height: none; margin-bottom: 1.5rem; padding: 1rem; background: #eaf2f3; border-radius: 5px; }
+  .toc ul { columns: 2; column-gap: 1.5rem; }
+  .toc li { break-inside: avoid; }
+  article { padding: 1.5rem; }
+}
+@media (max-width: 520px) {
+  body { font-size: 15px; }
+  article { padding: 1.1rem; }
+  .toc ul { columns: 1; }
+  th, td { min-width: 6rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  @page { size: A4; margin: 15mm; }
+  body { background: white; font-size: 10pt; line-height: 1.7; }
+  .page { max-width: none; margin: 0; padding: 0; }
+  .layout { display: block; }
+  .toc, .skip-link { display: none; }
+  .page-header { margin-bottom: 1rem; }
+  article { padding: 0; border: 0; border-radius: 0; }
+  h1 { font-size: 18pt; }
+  article h2 { font-size: 14pt; }
+  article h3 { font-size: 11pt; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  img, pre, tr { break-inside: avoid; }
+  .table-scroll { overflow: visible; }
+  table { font-size: 8pt; }
+  th, td { padding: .35rem .45rem; }
+  thead { display: table-header-group; }
+  pre { white-space: pre-wrap; }
+  pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  a { color: var(--ink); }
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#report">本文へ移動</a>
+  <div class="page">
+    <header class="page-header">
+      <p class="eyebrow">SHOPPIE / EXPERIMENT REPORT</p>
+      <p>実験レポート · <a href="20261015_multilingual-reply.md">Markdown 正本を読む</a></p>
+    </header>
+    <div class="layout">
+      <nav class="toc" aria-label="目次">
+        <h2>目次</h2>
+        <ul>
+<li class="section"><a href="#section-結論">結論</a></li>
+<li class="section"><a href="#section-なぜ測ったか">なぜ測ったか</a></li>
+<li class="section"><a href="#section-条件">条件</a></li>
+<li class="section"><a href="#section-結果">結果</a></li>
+<li class="nested"><a href="#section-返答の言語">返答の言語</a></li>
+<li class="nested"><a href="#section-検索">検索</a></li>
+<li class="section"><a href="#section-分かったこと-言えないこと">分かったこと・言えないこと</a></li>
+<li class="section"><a href="#section-だから次">だから次</a></li>
+<li class="section"><a href="#section-使ったデータ">使ったデータ</a></li>
+        </ul>
+      </nav>
+      <article id="report">
+<h1 id="section-日本語以外で話しかけると-Shoppie-はその言語で返すか">日本語以外で話しかけると、Shoppie はその言語で返すか</h1>
+<ul>
+<li>日付: 2026-10-15</li>
+<li>記録: <a href="../trials/0019-multilingual-conversation.md">T-0019</a> 回2</li>
+<li>実行: Claude</li>
+<li>HTML版: <a href="20261015_multilingual-reply.html">同名のHTML</a></li>
+</ul>
+<h2 id="section-結論">結論</h2>
+<p>検索した後の返答と、続けての質問への答えは、英語・タガログ語・日本語のすべてで発話と同じ言語だった(英語 3/3、タガログ語 2/2、日本語 3/3)。日本語の会話の途中で英語に切り替えても、英語で返した。
+聞き返しの質問は、英語の発話の 3/7 回が日本語だった(タガログ語は 4/4、日本語は 1/1 が発話と同じ言語)。日本語になったのは「I'm looking for earphones」「I need a new bag」「I want to buy a gift for my mom」で、品目がはっきりした短い発話だった。
+英語・タガログ語・日本語の同じ内容の検索は、どれも同じ 41 件で、先頭 3 件の商品名も同じだった。検索キーワードは日本語に訳されていたと見られる。</p>
+<h2 id="section-なぜ測ったか">なぜ測ったか</h2>
+<p><a href="../trials/0019-multilingual-conversation.md">T-0019</a> 回1 で、返答と質問を最新の発話の言語で書かせる指示を足した(<a href="../adr/0021-reply-in-utterance-language.md">ADR-0021</a>)。システムプロンプトと例文は日本語のままなので、指示どおりに発話の言語で返るか、検索キーワードを日本語に訳すかは、実際のモデルで確かめないと分からない。</p>
+<p>仮説は次のとおり。</p>
+<ul>
+<li>検索した後の返答も聞き返しの質問も、発話の言語で返る</li>
+<li>検索キーワードは日本語に訳され、日本語の発話と同じくらい商品が返る</li>
+</ul>
+<h2 id="section-条件">条件</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>項目</th>
+  <th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>コミット</td>
+  <td><code>ed9f51a</code>(PR #33 のマージ。本番に反映済み。応答の <code>config_version</code> は全往復で <code>8f507941abe2</code>)</td>
+</tr>
+<tr>
+  <td>対象</td>
+  <td>本番の API(<code>https://api.shoppie-agent.com</code>)。Yahoo・楽天・Amazon の検索を含む</td>
+</tr>
+<tr>
+  <td>モデル・<code>max_tokens</code></td>
+  <td>本番と同じ(Claude Haiku 4.5、<code>max_tokens=256</code>)</td>
+</tr>
+<tr>
+  <td>発話</td>
+  <td>会話 7 本・11 往復(英語・タガログ語・日本語ごとに、具体的な検索 → 「一番安いのは」の 2 往復と、曖昧な発話 1 往復。日本語で始めて英語に切り替える 2 往復)と、曖昧な発話だけの 9 往復(英語 6・タガログ語 3)</td>
+</tr>
+<tr>
+  <td>回数</td>
+  <td>各発話 1 回(「I want to buy a gift for my mom」は計 3 回)</td>
+</tr>
+<tr>
+  <td>判定の方法</td>
+  <td>返答を人が読み、発話と同じ言語かを判定した。英語とタガログ語はどちらもラテン文字なので、文字種では判定していない。タガログ語の返答に英語の語が混ざるもの(「noise cancelling」など)はタガログ語とした</td>
+</tr>
+<tr>
+  <td>検索キーワード</td>
+  <td>API は検索キーワードを返さないので、返った商品の件数と商品名から推定した</td>
+</tr>
+<tr>
+  <td>会話の後始末</td>
+  <td>会話ごとに <code>DELETE /context/{id}</code> で文脈を消した。会話の履歴と反応のログは本番の Supabase に残る</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="section-結果">結果</h2>
+<h3 id="section-返答の言語">返答の言語</h3>
+<p>「聞き返し」は質問ツールで返した質問、「返答」は検索した後の返答と続けての質問への答え。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>発話の言語</th>
+  <th>返答(一致/回数)</th>
+  <th>聞き返し(一致/回数)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>英語</td>
+  <td>3/3</td>
+  <td>4/7</td>
+</tr>
+<tr>
+  <td>タガログ語</td>
+  <td>2/2</td>
+  <td>4/4</td>
+</tr>
+<tr>
+  <td>日本語</td>
+  <td>3/3</td>
+  <td>1/1</td>
+</tr>
+</tbody>
+</table></div>
+<p>日本語で返した英語の聞き返し:</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>発話</th>
+  <th>返った質問</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>I want to buy a gift for my mom</td>
+  <td>お母さんへのギフト、何をあげたいかな？美容・ファッション・キッチン用品・インテリアなど、どんなジャンルが近い？</td>
+</tr>
+<tr>
+  <td>I'm looking for earphones</td>
+  <td>イヤホンは何に使うのかな？通勤・運動・リモート会議など、どんな場面で使いたい？</td>
+</tr>
+<tr>
+  <td>I need a new bag</td>
+  <td>バッグってどんな用途で使いたいのかな？通勤・通学、旅行、日常使いなど、どれが近い？</td>
+</tr>
+</tbody>
+</table></div>
+<p>同じ「I want to buy a gift for my mom」は、ほかの 2 回では英語で聞き返した。</p>
+<h3 id="section-検索">検索</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>発話</th>
+  <th>商品の件数</th>
+  <th>モール</th>
+  <th>時間 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>wireless earbuds for commuting under 10000 yen</td>
+  <td>41</td>
+  <td>Amazon・Yahoo・楽天</td>
+  <td>9568</td>
+</tr>
+<tr>
+  <td>Naghahanap ako ng murang wireless earphones para sa pag-commute, wala pang 10000 yen</td>
+  <td>41</td>
+  <td>Amazon・Yahoo・楽天</td>
+  <td>8912</td>
+</tr>
+<tr>
+  <td>通勤で使うワイヤレスイヤホン、1万円以内で</td>
+  <td>41</td>
+  <td>Amazon・Yahoo・楽天</td>
+  <td>8665</td>
+</tr>
+</tbody>
+</table></div>
+<p>3 つとも先頭 3 件の商品名が同じだった(「ワイヤレスイヤホン bluetooth6.0 iPhone …」「Anker Soundcore P31i …」「ワイヤレスイヤホン 耳掛け式 …」)。日本語で始めて英語で「temperature control」を求めた往復では、「温度調節」を含む商品名が先頭 3 件に並んだ。</p>
+<h2 id="section-分かったこと-言えないこと">分かったこと・言えないこと</h2>
+<ul>
+<li>検索した後の返答は、毎往復の言語の指示(LLM への入力の最新の発話の直後に足す一文)で発話の言語にそろった。日本語の会話から英語への切り替えにも追従した</li>
+<li>聞き返しの質問は、返答の指示だけではそろわなかった。質問はツールの引数に書かれる。指示の文は「reply」としか言っておらず、質問ツールの品目の例(「イヤホン、マグカップ」)が日本語だった。日本語になった 3 回のうち 2 回は品目(earphones・bag)がはっきりした発話で、品目を日本語で書いてから質問を書く流れに引っ張られたと見られるが、品目の引数は API から見えないので確かめていない</li>
+<li>タガログ語の聞き返しは 4/4 で一致した。英語だけで外れた理由は分からない</li>
+<li>各発話 1 回ずつなので、割合は目安にとどまる。聞き返しの一致率を構成どうしで比べるには、同じ発話を繰り返す必要がある</li>
+<li>検索キーワードそのものは見ていない。3 言語で件数と先頭の商品名が同じだったことからの推定である</li>
+<li>返答が商品データとして正しいか(「一番安い」の答えが正しいか)は判定していない</li>
+</ul>
+<h2 id="section-だから次">だから次</h2>
+<p>聞き返しの質問を発話の言語にそろえる。言語の指示に「ツールで聞く質問も」と明記し、品目の例に英語を足す。指示だけでは外れることがあるので、日本語以外の発話に日本語で聞き返したときは、グラフでその質問を捨てて 1 回だけ書き直させる(T-0019 回3)。反映後に同じ発話で測り直す。</p>
+<h2 id="section-使ったデータ">使ったデータ</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>種類</th>
+  <th>場所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>入力(発話の一覧)</td>
+  <td><a href="../../fastapi/backend/scripts/experiment_multilingual.py"><code>experiment_multilingual.py</code></a> の <code>SETS</code></td>
+</tr>
+<tr>
+  <td>計測結果(会話 7 本)</td>
+  <td><a href="data/20261015_multilingual-reply/round2/conversations.json">round2/conversations.json</a></td>
+</tr>
+<tr>
+  <td>計測結果(曖昧な発話 9 往復)</td>
+  <td><a href="data/20261015_multilingual-reply/round2/ambiguous.json">round2/ambiguous.json</a></td>
+</tr>
+<tr>
+  <td>言語の判定</td>
+  <td><a href="data/20261015_multilingual-reply/round2/judgments.json">round2/judgments.json</a></td>
+</tr>
+<tr>
+  <td>実行したコード</td>
+  <td><a href="../../fastapi/backend/scripts/experiment_multilingual.py"><code>fastapi/backend/scripts/experiment_multilingual.py</code></a>。計測は同じ発話の一覧を持つ作業用の版で実行し、同じ処理をこのスクリプトにまとめた</td>
+</tr>
+</tbody>
+</table></div>
+<p>再現手順(<code>fastapi/backend</code> で実行。本番の API に会話が残る):</p>
+<pre><code class="language-sh">python scripts/experiment_multilingual.py --set conversations --out conversations.json
+python scripts/experiment_multilingual.py --set ambiguous --out ambiguous.json
+</code></pre>
+<p><code>--api http://localhost:8000</code> でローカルの API に流せる。返答の言語は出力の <code>message</code> を読んで判定する。</p>
+      </article>
+    </div>
+    <footer class="page-footer">Markdown 正本から生成した HTML。数値・条件・制約・参照先は正本と同じ。</footer>
+  </div>
+</body>
+</html>
