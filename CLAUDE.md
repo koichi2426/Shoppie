@@ -51,6 +51,7 @@ Claude Code がこのリポジトリで作業する際のガイドです。詳�
 
 ### 見直しの記録
 
+- 2026-10-15: 書き直しを入れた後、本番の聞き返しは英語13/13・タガログ語7/7・日本語1/1、検索後の返答は3言語とも発話の言語で返った。発話の言語で返す構成を標準にした([T-0019 回4](docs/trials/0019-multilingual-conversation.md)、[レポート](docs/reports/20261015_multilingual-reply.md))
 - 2026-10-15: 本番で、検索した後の返答は英語・タガログ語・日本語とも発話の言語で返ったが、英語の聞き返しは 3/7 回が日本語だった。日本語以外の発話に日本語で聞き返したら、グラフで 1 回だけ書き直させるようにした([ADR-0021](docs/adr/0021-reply-in-utterance-language.md)、[T-0019 回2・3](docs/trials/0019-multilingual-conversation.md))
 - 2026-10-14: 日本語以外の発話には同じ言語で返すようにした。画面の固定文言(日本語・英語)と音声認識の言語は、ブラウザの言語と発話の文字種で切り替え、選ぶ UI は置かない。返答の言語はまだ測っていない([ADR-0021](docs/adr/0021-reply-in-utterance-language.md)、[T-0019 回1](docs/trials/0019-multilingual-conversation.md))
 - 2026-10-13: 欲しいものが曖昧な発話では、検索の前に質問ツールで 1 点ずつ聞き返すようにした。聞いてよいかと回数(2 回まで)はプロンプトではなくグラフで決める。曖昧な発話の聞き返し63/63回、具体的な発話の即検索44/63回([ADR-0020](docs/adr/0020-hearing-tool-graph-gate.md)、[T-0015 回10〜13](docs/trials/0015-KEY-ambiguous-shopper.md))

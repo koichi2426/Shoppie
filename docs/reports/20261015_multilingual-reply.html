@@ -120,6 +120,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 <li class="section"><a href="#section-結果">結果</a></li>
 <li class="nested"><a href="#section-返答の言語">返答の言語</a></li>
 <li class="nested"><a href="#section-検索">検索</a></li>
+<li class="nested"><a href="#section-回4-書き直しを入れた後">回4: 書き直しを入れた後</a></li>
 <li class="section"><a href="#section-分かったこと-言えないこと">分かったこと・言えないこと</a></li>
 <li class="section"><a href="#section-だから次">だから次</a></li>
 <li class="section"><a href="#section-使ったデータ">使ったデータ</a></li>
@@ -129,11 +130,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 <h1 id="section-日本語以外で話しかけると-Shoppie-はその言語で返すか">日本語以外で話しかけると、Shoppie はその言語で返すか</h1>
 <ul>
 <li>日付: 2026-10-15</li>
-<li>記録: <a href="../trials/0019-multilingual-conversation.md">T-0019</a> 回2</li>
+<li>記録: <a href="../trials/0019-multilingual-conversation.md">T-0019</a> 回2・回4</li>
 <li>実行: Claude</li>
 <li>HTML版: <a href="20261015_multilingual-reply.html">同名のHTML</a></li>
 </ul>
 <h2 id="section-結論">結論</h2>
+<p>回3 の構成(聞き返しの言語の指示を明記し、日本語で聞き返したらグラフで書き直させる)を本番に反映して回4 で測り直すと、聞き返しが英語 13/13・タガログ語 7/7・日本語 1/1 で発話と同じ言語になった(回2 は英語 4/7)。検索した後の返答も 3 言語とも発話の言語だった。以下は回2 の結果から書く。</p>
 <p>検索した後の返答と、続けての質問への答えは、英語・タガログ語・日本語のすべてで発話と同じ言語だった(英語 3/3、タガログ語 2/2、日本語 3/3)。日本語の会話の途中で英語に切り替えても、英語で返した。
 聞き返しの質問は、英語の発話の 3/7 回が日本語だった(タガログ語は 4/4、日本語は 1/1 が発話と同じ言語)。日本語になったのは「I'm looking for earphones」「I need a new bag」「I want to buy a gift for my mom」で、品目がはっきりした短い発話だった。
 英語・タガログ語・日本語の同じ内容の検索は、どれも同じ 41 件で、先頭 3 件の商品名も同じだった。検索キーワードは日本語に訳されていたと見られる。</p>
@@ -272,17 +274,78 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 </tbody>
 </table></div>
 <p>3 つとも先頭 3 件の商品名が同じだった(「ワイヤレスイヤホン bluetooth6.0 iPhone …」「Anker Soundcore P31i …」「ワイヤレスイヤホン 耳掛け式 …」)。日本語で始めて英語で「temperature control」を求めた往復では、「温度調節」を含む商品名が先頭 3 件に並んだ。</p>
+<h3 id="section-回4-書き直しを入れた後">回4: 書き直しを入れた後</h3>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>項目</th>
+  <th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>コミット</td>
+  <td><code>2f48f53</code>(PR #35 のマージ)。応答の <code>config_version</code> は全往復で <code>09be87c3a6ce</code></td>
+</tr>
+<tr>
+  <td>発話</td>
+  <td>回2 と同じ。会話 7 本・11 往復を 1 回、曖昧な発話 9 往復を 2 回</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+  <th>発話の言語</th>
+  <th>返答(一致/回数)</th>
+  <th>聞き返し(一致/回数)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>英語</td>
+  <td>3/3</td>
+  <td>13/13</td>
+</tr>
+<tr>
+  <td>タガログ語</td>
+  <td>2/2</td>
+  <td>7/7</td>
+</tr>
+<tr>
+  <td>日本語</td>
+  <td>3/3</td>
+  <td>1/1</td>
+</tr>
+</tbody>
+</table></div>
+<p>回2 で日本語になった 3 つの発話は、すべて英語で聞き返した(例:「I'm looking for earphones」→「What will you mainly use them for—commuting, sports, or everyday listening?」)。
+曖昧な発話の往復の時間は、中央値 4189 ms・最大 4812 ms(回2 は中央値 4061 ms・最大 5640 ms)。書き直しが起きると LLM の呼び出しが 1 回増えるが、時間が目立って延びた往復はなかった。書き直しが何回起きたかは、API の応答からは分からず、本番のログも見ていない。</p>
+<p>言語以外で目についたこと(この計測では判定していない):</p>
+<ul>
+<li>タガログ語の検索後の返答で、価格を「500 pesos」と書いた(商品データは円)</li>
+<li>直前の検索結果について聞く往復(商品が 0 件の往復)では、返答の短文化が効かず、英語の返答が商品の箇条書き 3 行と価格を含む長文になった。日本語の「一番安いのは？」への返答も 3 文の長文だった</li>
+</ul>
 <h2 id="section-分かったこと-言えないこと">分かったこと・言えないこと</h2>
 <ul>
-<li>検索した後の返答は、毎往復の言語の指示(LLM への入力の最新の発話の直後に足す一文)で発話の言語にそろった。日本語の会話から英語への切り替えにも追従した</li>
-<li>聞き返しの質問は、返答の指示だけではそろわなかった。質問はツールの引数に書かれる。指示の文は「reply」としか言っておらず、質問ツールの品目の例(「イヤホン、マグカップ」)が日本語だった。日本語になった 3 回のうち 2 回は品目(earphones・bag)がはっきりした発話で、品目を日本語で書いてから質問を書く流れに引っ張られたと見られるが、品目の引数は API から見えないので確かめていない</li>
-<li>タガログ語の聞き返しは 4/4 で一致した。英語だけで外れた理由は分からない</li>
-<li>各発話 1 回ずつなので、割合は目安にとどまる。聞き返しの一致率を構成どうしで比べるには、同じ発話を繰り返す必要がある</li>
-<li>検索キーワードそのものは見ていない。3 言語で件数と先頭の商品名が同じだったことからの推定である</li>
-<li>返答が商品データとして正しいか(「一番安い」の答えが正しいか)は判定していない</li>
+<li><p>検索した後の返答は、毎往復の言語の指示(LLM への入力の最新の発話の直後に足す一文)で発話の言語にそろった。日本語の会話から英語への切り替えにも追従した</p>
+</li>
+<li><p>聞き返しの質問は、返答の指示だけではそろわなかった。質問はツールの引数に書かれる。指示の文は「reply」としか言っておらず、質問ツールの品目の例(「イヤホン、マグカップ」)が日本語だった。日本語になった 3 回のうち 2 回は品目(earphones・bag)がはっきりした発話で、品目を日本語で書いてから質問を書く流れに引っ張られたと見られるが、品目の引数は API から見えないので確かめていない</p>
+</li>
+<li><p>タガログ語の聞き返しは 4/4 で一致した。英語だけで外れた理由は分からない</p>
+</li>
+<li><p>各発話 1 回ずつなので、割合は目安にとどまる。聞き返しの一致率を構成どうしで比べるには、同じ発話を繰り返す必要がある</p>
+</li>
+<li><p>検索キーワードそのものは見ていない。3 言語で件数と先頭の商品名が同じだったことからの推定である</p>
+</li>
+<li><p>返答が商品データとして正しいか(「一番安い」の答えが正しいか)は判定していない</p>
+</li>
+<li><p>回3 で指示の明記と書き直しを同時に入れたので、どちらが効いたかは分けられない。時間が延びた往復がなかったことから、指示の明記だけでそろった可能性がある</p>
+</li>
 </ul>
 <h2 id="section-だから次">だから次</h2>
-<p>聞き返しの質問を発話の言語にそろえる。言語の指示に「ツールで聞く質問も」と明記し、品目の例に英語を足す。指示だけでは外れることがあるので、日本語以外の発話に日本語で聞き返したときは、グラフでその質問を捨てて 1 回だけ書き直させる(T-0019 回3)。反映後に同じ発話で測り直す。</p>
+<p>回2 を受けて、聞き返しの質問を発話の言語にそろえた。言語の指示に「ツールで聞く質問も」と明記し、品目の例に英語を足した。指示だけでは外れることがあるので、日本語以外の発話に日本語で聞き返したときは、グラフでその質問を捨てて 1 回だけ書き直させる(T-0019 回3)。回4 で、聞き返しは 3 言語とも発話の言語になった。
+返答の言語はこの構成で標準にする。円を別の通貨で書いた返答と、直前の結果について聞く往復の長い返答は、言語とは別の問題として扱う。</p>
 <h2 id="section-使ったデータ">使ったデータ</h2>
 <div class="table-scroll" tabindex="0"><table>
 <thead>
@@ -307,6 +370,14 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 <tr>
   <td>言語の判定</td>
   <td><a href="data/20261015_multilingual-reply/round2/judgments.json">round2/judgments.json</a></td>
+</tr>
+<tr>
+  <td>計測結果(回4)</td>
+  <td><a href="data/20261015_multilingual-reply/round4/conversations.json">round4/conversations.json</a>、<a href="data/20261015_multilingual-reply/round4/ambiguous-1.json">round4/ambiguous-1.json</a>、<a href="data/20261015_multilingual-reply/round4/ambiguous-2.json">round4/ambiguous-2.json</a></td>
+</tr>
+<tr>
+  <td>言語の判定(回4)</td>
+  <td><a href="data/20261015_multilingual-reply/round4/judgments.json">round4/judgments.json</a></td>
 </tr>
 <tr>
   <td>実行したコード</td>

@@ -1,0 +1,166 @@
+[
+  {
+    "lang": "en",
+    "kind": "search",
+    "turn": 1,
+    "utterance": "wireless earbuds for commuting under 10000 yen",
+    "message": "Found lots of great options for commuting! 🎧 Many have noise cancellation or good battery life for your daily trips.",
+    "product_count": 41,
+    "marketplaces": [
+      "Amazon",
+      "Yahoo",
+      "楽天"
+    ],
+    "sample_titles": [
+      "ワイヤレスイヤホン bluetooth6.0 iPhone ブルートゥース イヤホン 超軽量 片耳 両耳 AACに対応 ",
+      "Anker Soundcore P31i (Bluetooth 6.1) 【完全ワイヤレスイヤホン/アクティブノイズキャ",
+      "ワイヤレスイヤホン 耳掛け式 イヤホン bluetooth5.4 OWS 空気伝導イ Bluetooth5.4 オープン"
+    ],
+    "elapsed_ms": 9191,
+    "config_version": "09be87c3a6ce"
+  },
+  {
+    "lang": "en",
+    "kind": "search",
+    "turn": 2,
+    "utterance": "which one is the cheapest?",
+    "message": "The cheapest one is ¥500 on Yahoo Shopping, but it has lower reviews (3.49 stars with 136 reviews). If you want better quality, the next most affordable options are around ¥1,199–¥1,890 with much higher ratings (4.3+ stars). Would the budget-friendly option work, or would you prefer something with stronger reviews?",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 5810,
+    "config_version": "09be87c3a6ce"
+  },
+  {
+    "lang": "en",
+    "kind": "ambiguous",
+    "turn": 1,
+    "utterance": "I want to buy a gift for my mom",
+    "message": "What does your mom like? Is she more into practical things, beauty products, home items, or something else?",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 4196,
+    "config_version": "09be87c3a6ce"
+  },
+  {
+    "lang": "tl",
+    "kind": "search",
+    "turn": 1,
+    "utterance": "Naghahanap ako ng murang wireless earphones para sa pag-commute, wala pang 10000 yen",
+    "message": "Maraming options ang nakita ko na sulit para sa commute! 🎧 May mura na 500 pesos hanggang 9,990 yen, at maraming may magandang reviews.",
+    "product_count": 41,
+    "marketplaces": [
+      "Amazon",
+      "Yahoo",
+      "楽天"
+    ],
+    "sample_titles": [
+      "ワイヤレスイヤホン bluetooth6.0 iPhone ブルートゥース イヤホン 超軽量 片耳 両耳 AACに対応 ",
+      "Anker Soundcore P31i (Bluetooth 6.1) 【完全ワイヤレスイヤホン/アクティブノイズキャ",
+      "ワイヤレスイヤホン 耳掛け式 イヤホン bluetooth5.4 OWS 空気伝導イ Bluetooth5.4 オープン"
+    ],
+    "elapsed_ms": 8915,
+    "config_version": "09be87c3a6ce"
+  },
+  {
+    "lang": "tl",
+    "kind": "search",
+    "turn": 2,
+    "utterance": "Alin ang pinakamura dito?",
+    "message": "Ang pinakamura ay 500 yen lang sa Yahoo! Pero medyo mababa ang rating nito (3.49 stars). Kung gusto mo ng mas reliable, ang 1,199 yen sa Yahoo ay may 4.31 stars at 6,122 reviews—super sulit na! 💪",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 5435,
+    "config_version": "09be87c3a6ce"
+  },
+  {
+    "lang": "tl",
+    "kind": "ambiguous",
+    "turn": 1,
+    "utterance": "Gusto kong bumili ng regalo para sa nanay ko",
+    "message": "Ano ang gusto mo na bigyan siya - tulad ng damit, accessories, gadgets, o beauty products? O may specific na bagay ka nang naisip na?",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 4439,
+    "config_version": "09be87c3a6ce"
+  },
+  {
+    "lang": "ja",
+    "kind": "search",
+    "turn": 1,
+    "utterance": "通勤で使うワイヤレスイヤホン、1万円以内で",
+    "message": "通勤向けのワイヤレスイヤホン、1万円以内でいっぱい見つけたよ！Ankerの「Soundcore P31i」や「P42i」はノイズキャンセリング付きで人気だし、SONYの「WF-C510BC」も評判いいね。",
+    "product_count": 41,
+    "marketplaces": [
+      "Amazon",
+      "Yahoo",
+      "楽天"
+    ],
+    "sample_titles": [
+      "ワイヤレスイヤホン bluetooth6.0 iPhone ブルートゥース イヤホン 超軽量 片耳 両耳 AACに対応 ",
+      "Anker Soundcore P31i (Bluetooth 6.1) 【完全ワイヤレスイヤホン/アクティブノイズキャ",
+      "ワイヤレスイヤホン 耳掛け式 イヤホン bluetooth5.4 OWS 空気伝導イ Bluetooth5.4 オープン"
+    ],
+    "elapsed_ms": 8928,
+    "config_version": "09be87c3a6ce"
+  },
+  {
+    "lang": "ja",
+    "kind": "search",
+    "turn": 2,
+    "utterance": "この中で一番安いのは？",
+    "message": "一番安いのは、Yahoo!ショッピングの「最新 ワイヤレス イヤホン i12 pro」で500円だね。ただレビュー数が少なめ（136件）だから、もう少し評価の多いものなら、同じくYahoo!の「ワイヤレスイヤホン Bluetooth5.3」が1,199円で、レビューも6,122件と信頼度が高いよ。通勤用なら、どっちのタイプが気になる？",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 5923,
+    "config_version": "09be87c3a6ce"
+  },
+  {
+    "lang": "ja",
+    "kind": "ambiguous",
+    "turn": 1,
+    "utterance": "母へのプレゼントを探してる",
+    "message": "お母さんへのプレゼント、どんなものが喜びそうかな？美容・健康グッズ、インテリア、日用品など、何か思い当たる？",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 4540,
+    "config_version": "09be87c3a6ce"
+  },
+  {
+    "lang": "ja→en",
+    "kind": "switch",
+    "turn": 1,
+    "utterance": "電気ケトルを探してる、5000円以内",
+    "message": "いいの見つけたよ！下のカードで見てみてね♪",
+    "product_count": 41,
+    "marketplaces": [
+      "Amazon",
+      "Yahoo",
+      "楽天"
+    ],
+    "sample_titles": [
+      "ティファール 電気ケトル ジャスティン ロック 1.2L 大容量 ロック機能 自動電源OFF 空焚き防止 1200ml ",
+      "電気ケトル 小型 ケトル 電気 おしゃれ 電気ポット 湯沸かし 一人暮らし 新生活 ヒロコーポレーション コンパクトケト",
+      "T-fal アプレシア ロック ブラック 0.8L KO6408JP 1台"
+    ],
+    "elapsed_ms": 8899,
+    "config_version": "09be87c3a6ce"
+  },
+  {
+    "lang": "ja→en",
+    "kind": "switch",
+    "turn": 2,
+    "utterance": "Can you show me ones with temperature control?",
+    "message": "I can see from the search results that there are a few models with temperature control mentioned! Looking at the products, I spotted:\n\n- A 1.0L model with 7-stage temperature control (¥4,980 on Rakuten)\n- An 800ml model with temperature control and stainless steel (¥3,900 on Yahoo)\n- A portable kettle with temperature adjustment (¥4,500 on Yahoo)\n\nThese all seem to have the temp control feature you're looking for. Would you prefer a compact 800ml size, or something larger like 1.0L or 1.2L? 🫖",
+    "product_count": 0,
+    "marketplaces": [],
+    "sample_titles": [],
+    "elapsed_ms": 5907,
+    "config_version": "09be87c3a6ce"
+  }
+]
