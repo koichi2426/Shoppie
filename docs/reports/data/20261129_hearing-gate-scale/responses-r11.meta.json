@@ -1,0 +1,10 @@
+{
+  "arm": "r11",
+  "commit": "6a2f5d3",
+  "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+  "temperature": 0.7,
+  "max_tokens": 256,
+  "config_version": "057c43538cf1",
+  "repeats": 3,
+  "n_utterances": 150
+}
