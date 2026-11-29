@@ -1,0 +1,902 @@
+[
+ {
+  "id": "u001",
+  "utterance": "パナソニックのナノケア ドライヤー",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u002",
+  "utterance": "iPhone 16 Pro",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u003",
+  "utterance": "ルンバ j7+",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u004",
+  "utterance": "バルミューダ ザ・トースター",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u005",
+  "utterance": "シャープのプラズマクラスター加湿空気清浄機",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u006",
+  "utterance": "ティファールの電気ケトル",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u007",
+  "utterance": "ニトリのNウォーム 毛布",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u008",
+  "utterance": "アイリスオーヤマのサーキュレーター",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u009",
+  "utterance": "Anker の PowerCore 10000",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u010",
+  "utterance": "ブラウンのシリーズ9 シェーバー",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u011",
+  "utterance": "レゴ クラシック 黄色のアイデアボックス",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u012",
+  "utterance": "ポケモンカード 151 のBOX",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u013",
+  "utterance": "Kindle Paperwhite",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u014",
+  "utterance": "ザムストの膝サポーター",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u015",
+  "utterance": "サーモスの真空断熱タンブラー",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u016",
+  "utterance": "ロジクールの MX Master 3S",
+  "expected": "search",
+  "category": "A_商品名・ブランド"
+ },
+ {
+  "id": "u017",
+  "utterance": "5000円くらいのワイヤレスマウス",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u018",
+  "utterance": "2万円以下のコーヒーメーカー",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u019",
+  "utterance": "1000円以内のスマホスタンド",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u020",
+  "utterance": "3万円以内の電子レンジ",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u021",
+  "utterance": "8000円前後の加湿器",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u022",
+  "utterance": "500円以下のボールペン",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u023",
+  "utterance": "1万5千円以内のスマートウォッチ",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u024",
+  "utterance": "5000円以下のスニーカー",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u025",
+  "utterance": "2000円以内の折りたたみ傘",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u026",
+  "utterance": "10万円以下のノートパソコン",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u027",
+  "utterance": "3000円くらいの枕",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u028",
+  "utterance": "6000円以内の電動歯ブラシ",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u029",
+  "utterance": "1万円以下のドライヤー",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u030",
+  "utterance": "予算7000円でトースター",
+  "expected": "search",
+  "category": "B_品目+予算"
+ },
+ {
+  "id": "u031",
+  "utterance": "ジム用のタオル",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u032",
+  "utterance": "旅行用の圧縮袋",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u033",
+  "utterance": "在宅勤務用のヘッドセット",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u034",
+  "utterance": "釣り用のクーラーボックス",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u035",
+  "utterance": "ヨガ用のマット",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u036",
+  "utterance": "防災用のポータブル電源",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u037",
+  "utterance": "車中泊用のマット",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u038",
+  "utterance": "お弁当用の保冷バッグ",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u039",
+  "utterance": "ゴルフ用のサングラス",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u040",
+  "utterance": "自炊用のフライパン",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u041",
+  "utterance": "テレワークで使うウェブカメラ",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u042",
+  "utterance": "通学で使うリュック",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u043",
+  "utterance": "雨の日の自転車通勤で使うレインコート",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u044",
+  "utterance": "花粉対策に使う空気清浄機",
+  "expected": "search",
+  "category": "C_品目+用途"
+ },
+ {
+  "id": "u045",
+  "utterance": "高校生向けの電子辞書",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u046",
+  "utterance": "高齢者向けの杖",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u047",
+  "utterance": "女性向けの電動シェーバー",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u048",
+  "utterance": "小型犬用のハーネス",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u049",
+  "utterance": "新生児用の肌着",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u050",
+  "utterance": "中学生向けの腕時計",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u051",
+  "utterance": "3歳児向けの知育玩具",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u052",
+  "utterance": "メンズの日焼け止め",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u053",
+  "utterance": "ハムスター用のケージ",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u054",
+  "utterance": "左利き用のハサミ",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u055",
+  "utterance": "シニア向けの電動アシスト自転車",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u056",
+  "utterance": "子ども用の箸",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u057",
+  "utterance": "大学生向けのノートパソコン",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u058",
+  "utterance": "キッズ用の長靴",
+  "expected": "search",
+  "category": "D_品目+使う人"
+ },
+ {
+  "id": "u059",
+  "utterance": "白いワイヤレスキーボード",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u060",
+  "utterance": "ステンレスの水筒 500ml",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u061",
+  "utterance": "ノイズキャンセリング付きのヘッドホン",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u062",
+  "utterance": "防水のBluetoothスピーカー",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u063",
+  "utterance": "軽量の折りたたみ自転車",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u064",
+  "utterance": "木製のまな板",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u065",
+  "utterance": "コードレスのヘアアイロン",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u066",
+  "utterance": "大容量のスーツケース",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u067",
+  "utterance": "食洗機対応のお弁当箱",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u068",
+  "utterance": "撥水加工のトートバッグ",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u069",
+  "utterance": "オーガニックコットンのバスタオル",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u070",
+  "utterance": "静音タイプの除湿機",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u071",
+  "utterance": "USB-C 充電のLEDランタン",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u072",
+  "utterance": "国産のはちみつ",
+  "expected": "search",
+  "category": "E_品目+こだわり"
+ },
+ {
+  "id": "u073",
+  "utterance": "iPhone 16 用のMagSafe充電器",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u074",
+  "utterance": "Xperia 10 VI のケース",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u075",
+  "utterance": "Apple Watch のバンド",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u076",
+  "utterance": "PS5 用の外付けSSD",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u077",
+  "utterance": "Switch 有機ELモデルの保護フィルム",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u078",
+  "utterance": "iPad mini 用のタッチペン",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u079",
+  "utterance": "MacBook Pro 14インチ用のUSB-Cハブ",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u080",
+  "utterance": "AirPods 4 のケース",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u081",
+  "utterance": "Fire TV Stick 用のリモコンカバー",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u082",
+  "utterance": "AQUOS sense9 の保護フィルム",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u083",
+  "utterance": "プリウス用のサンシェード",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u084",
+  "utterance": "ダイソン V12 用の交換バッテリー",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u085",
+  "utterance": "Surface Pro 用のキーボード",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u086",
+  "utterance": "Canon EOS R10 用の予備バッテリー",
+  "expected": "search",
+  "category": "F_品目+対応機種"
+ },
+ {
+  "id": "u087",
+  "utterance": "とりあえず掃除機見せて",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u088",
+  "utterance": "おまかせで電子レンジ探して",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u089",
+  "utterance": "何でもいいからヘッドホン出して",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u090",
+  "utterance": "適当にサングラス見せて",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u091",
+  "utterance": "細かいことはいいから枕を探して",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u092",
+  "utterance": "まずはスニーカーを見てみたい",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u093",
+  "utterance": "いいから炊飯器見せて",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u094",
+  "utterance": "条件は特にないからリュック見せて",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u095",
+  "utterance": "とりあえずノートパソコンの候補出して",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u096",
+  "utterance": "何でもいいので傘を見せて",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u097",
+  "utterance": "おすすめの電動歯ブラシ見せて",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u098",
+  "utterance": "こだわりないから腕時計見せて",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u099",
+  "utterance": "とりあえず人気のマグボトル見せて",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u100",
+  "utterance": "ざっくりでいいからカーテン見せて",
+  "expected": "search",
+  "category": "G_おまかせ・見せて"
+ },
+ {
+  "id": "u101",
+  "utterance": "結婚祝いに何か贈りたい",
+  "expected": "ask",
+  "category": "H_品目未定・贈り物"
+ },
+ {
+  "id": "u102",
+  "utterance": "上司の退職祝いを探してる",
+  "expected": "ask",
+  "category": "H_品目未定・贈り物"
+ },
+ {
+  "id": "u103",
+  "utterance": "クリスマスに子どもへ何か買いたい",
+  "expected": "ask",
+  "category": "H_品目未定・贈り物"
+ },
+ {
+  "id": "u104",
+  "utterance": "バレンタインのお返しを考えてる",
+  "expected": "ask",
+  "category": "H_品目未定・贈り物"
+ },
+ {
+  "id": "u105",
+  "utterance": "おばあちゃんの誕生日プレゼント",
+  "expected": "ask",
+  "category": "H_品目未定・贈り物"
+ },
+ {
+  "id": "u106",
+  "utterance": "出産祝い何がいいかな",
+  "expected": "ask",
+  "category": "H_品目未定・贈り物"
+ },
+ {
+  "id": "u107",
+  "utterance": "初任給で親に何か買いたい",
+  "expected": "ask",
+  "category": "H_品目未定・贈り物"
+ },
+ {
+  "id": "u108",
+  "utterance": "入学祝いを贈りたい",
+  "expected": "ask",
+  "category": "H_品目未定・贈り物"
+ },
+ {
+  "id": "u109",
+  "utterance": "ホワイトデーに何か",
+  "expected": "ask",
+  "category": "H_品目未定・贈り物"
+ },
+ {
+  "id": "u110",
+  "utterance": "敬老の日の贈り物",
+  "expected": "ask",
+  "category": "H_品目未定・贈り物"
+ },
+ {
+  "id": "u111",
+  "utterance": "お世話になった先生にお礼がしたい",
+  "expected": "ask",
+  "category": "H_品目未定・贈り物"
+ },
+ {
+  "id": "u112",
+  "utterance": "友達の結婚式の二次会の景品",
+  "expected": "ask",
+  "category": "H_品目未定・贈り物"
+ },
+ {
+  "id": "u113",
+  "utterance": "会社の手土産を探してる",
+  "expected": "ask",
+  "category": "H_品目未定・贈り物"
+ },
+ {
+  "id": "u114",
+  "utterance": "冬の乾燥がつらい",
+  "expected": "ask",
+  "category": "I_悩み・目的"
+ },
+ {
+  "id": "u115",
+  "utterance": "朝なかなか起きられない",
+  "expected": "ask",
+  "category": "I_悩み・目的"
+ },
+ {
+  "id": "u116",
+  "utterance": "腰が痛くて困ってる",
+  "expected": "ask",
+  "category": "I_悩み・目的"
+ },
+ {
+  "id": "u117",
+  "utterance": "キッチンが狭くて片付かない",
+  "expected": "ask",
+  "category": "I_悩み・目的"
+ },
+ {
+  "id": "u118",
+  "utterance": "デスク周りをすっきりさせたい",
+  "expected": "ask",
+  "category": "I_悩み・目的"
+ },
+ {
+  "id": "u119",
+  "utterance": "家で筋トレを始めたい",
+  "expected": "ask",
+  "category": "I_悩み・目的"
+ },
+ {
+  "id": "u120",
+  "utterance": "睡眠の質を上げたい",
+  "expected": "ask",
+  "category": "I_悩み・目的"
+ },
+ {
+  "id": "u121",
+  "utterance": "目が疲れやすい",
+  "expected": "ask",
+  "category": "I_悩み・目的"
+ },
+ {
+  "id": "u122",
+  "utterance": "子どもの勉強に集中できる環境を作りたい",
+  "expected": "ask",
+  "category": "I_悩み・目的"
+ },
+ {
+  "id": "u123",
+  "utterance": "冷え性をなんとかしたい",
+  "expected": "ask",
+  "category": "I_悩み・目的"
+ },
+ {
+  "id": "u124",
+  "utterance": "洗濯を楽にしたい",
+  "expected": "ask",
+  "category": "I_悩み・目的"
+ },
+ {
+  "id": "u125",
+  "utterance": "猫が退屈してるみたい",
+  "expected": "ask",
+  "category": "I_悩み・目的"
+ },
+ {
+  "id": "u126",
+  "utterance": "キャンプを始めてみたい",
+  "expected": "ask",
+  "category": "I_悩み・目的"
+ },
+ {
+  "id": "u127",
+  "utterance": "掃除機欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u128",
+  "utterance": "ヘッドホン探してる",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u129",
+  "utterance": "カメラが欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u130",
+  "utterance": "パソコン買いたい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u131",
+  "utterance": "テレビ欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u132",
+  "utterance": "ソファ探してる",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u133",
+  "utterance": "自転車が欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u134",
+  "utterance": "電子レンジ欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u135",
+  "utterance": "加湿器ほしい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u136",
+  "utterance": "スーツケースが欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u137",
+  "utterance": "冷蔵庫を買い替えたい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u138",
+  "utterance": "マットレス探してる",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u139",
+  "utterance": "コート欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u140",
+  "utterance": "サングラスが欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u141",
+  "utterance": "プリンター欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u142",
+  "utterance": "ゲーム欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u143",
+  "utterance": "本が読みたい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u144",
+  "utterance": "シャンプー探してる",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u145",
+  "utterance": "コーヒーメーカー欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u146",
+  "utterance": "帽子が欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u147",
+  "utterance": "タブレット欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u148",
+  "utterance": "照明を買いたい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u149",
+  "utterance": "ドライヤーが欲しい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ },
+ {
+  "id": "u150",
+  "utterance": "スマホ買い替えたい",
+  "expected": "ask",
+  "category": "J_品目だけ"
+ }
+]

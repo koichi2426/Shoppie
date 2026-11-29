@@ -1,0 +1,356 @@
+{
+  "meta": {
+    "r11": {
+      "arm": "r11",
+      "commit": "6a2f5d3",
+      "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+      "temperature": 0.7,
+      "max_tokens": 256,
+      "config_version": "057c43538cf1",
+      "repeats": 3,
+      "n_utterances": 150
+    },
+    "main": {
+      "arm": "main",
+      "commit": "56e3236",
+      "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+      "temperature": 0.7,
+      "max_tokens": 256,
+      "config_version": "1005f39207f3",
+      "repeats": 3,
+      "n_utterances": 150
+    }
+  },
+  "arms": {
+    "r11": {
+      "label": "プロンプトだけ(回11)",
+      "specific_ask": {
+        "k": 162,
+        "n": 300,
+        "rate": 0.54,
+        "ci95": [
+          0.4835,
+          0.5955
+        ]
+      },
+      "specific_search": {
+        "k": 138,
+        "n": 300,
+        "rate": 0.46,
+        "ci95": [
+          0.4045,
+          0.5165
+        ]
+      },
+      "specific_reply": 0,
+      "ambiguous_ask": {
+        "k": 150,
+        "n": 150,
+        "rate": 1.0,
+        "ci95": [
+          0.975,
+          1.0
+        ]
+      },
+      "ambiguous_search": 0,
+      "ambiguous_reply": 0,
+      "specific_ask_by_text": 15,
+      "ambiguous_ask_by_text": 42,
+      "gated": 0,
+      "gated_specific": 0,
+      "gated_ambiguous": 0,
+      "specific_ask_with_empty_known": 147,
+      "median_latency_ms": 1633.5,
+      "median_input_tokens": 6690.0,
+      "median_output_tokens": 200.5
+    },
+    "main": {
+      "label": "グラフで判定(main・本番)",
+      "specific_ask": {
+        "k": 85,
+        "n": 300,
+        "rate": 0.2833,
+        "ci95": [
+          0.2353,
+          0.3368
+        ]
+      },
+      "specific_search": {
+        "k": 215,
+        "n": 300,
+        "rate": 0.7167,
+        "ci95": [
+          0.6632,
+          0.7647
+        ]
+      },
+      "specific_reply": 0,
+      "ambiguous_ask": {
+        "k": 145,
+        "n": 150,
+        "rate": 0.9667,
+        "ci95": [
+          0.9243,
+          0.9857
+        ]
+      },
+      "ambiguous_search": 5,
+      "ambiguous_reply": 0,
+      "specific_ask_by_text": 0,
+      "ambiguous_ask_by_text": 0,
+      "gated": 44,
+      "gated_specific": 39,
+      "gated_ambiguous": 5,
+      "specific_ask_with_empty_known": 83,
+      "median_latency_ms": 1332.5,
+      "median_input_tokens": 7640.0,
+      "median_output_tokens": 149.5
+    }
+  },
+  "vs_r11": {
+    "main": {
+      "specific_ask": {
+        "diff": -0.2567,
+        "ci95": [
+          -0.3367,
+          -0.18
+        ],
+        "utterances_fewer": 38,
+        "utterances_more": 2,
+        "utterances_same": 60,
+        "sign_test_p": 1.49e-09
+      },
+      "ambiguous_ask": {
+        "diff": -0.0333,
+        "ci95": [
+          -0.0867,
+          0.0
+        ],
+        "utterances_fewer": 3,
+        "utterances_more": 0,
+        "utterances_same": 47,
+        "sign_test_p": 0.25
+      }
+    }
+  },
+  "categories": {
+    "A_商品名・ブランド": {
+      "expected": "search",
+      "r11": {
+        "k": 1,
+        "n": 48,
+        "rate": 0.0208,
+        "ci95": [
+          0.0037,
+          0.109
+        ]
+      },
+      "main": {
+        "k": 0,
+        "n": 48,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0741
+        ]
+      }
+    },
+    "B_品目+予算": {
+      "expected": "search",
+      "r11": {
+        "k": 24,
+        "n": 42,
+        "rate": 0.5714,
+        "ci95": [
+          0.4221,
+          0.7088
+        ]
+      },
+      "main": {
+        "k": 0,
+        "n": 42,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0838
+        ]
+      }
+    },
+    "C_品目+用途": {
+      "expected": "search",
+      "r11": {
+        "k": 42,
+        "n": 42,
+        "rate": 1.0,
+        "ci95": [
+          0.9162,
+          1.0
+        ]
+      },
+      "main": {
+        "k": 26,
+        "n": 42,
+        "rate": 0.619,
+        "ci95": [
+          0.4681,
+          0.75
+        ]
+      }
+    },
+    "D_品目+使う人": {
+      "expected": "search",
+      "r11": {
+        "k": 42,
+        "n": 42,
+        "rate": 1.0,
+        "ci95": [
+          0.9162,
+          1.0
+        ]
+      },
+      "main": {
+        "k": 25,
+        "n": 42,
+        "rate": 0.5952,
+        "ci95": [
+          0.4449,
+          0.7296
+        ]
+      }
+    },
+    "E_品目+こだわり": {
+      "expected": "search",
+      "r11": {
+        "k": 26,
+        "n": 42,
+        "rate": 0.619,
+        "ci95": [
+          0.4681,
+          0.75
+        ]
+      },
+      "main": {
+        "k": 17,
+        "n": 42,
+        "rate": 0.4048,
+        "ci95": [
+          0.2704,
+          0.5551
+        ]
+      }
+    },
+    "F_品目+対応機種": {
+      "expected": "search",
+      "r11": {
+        "k": 8,
+        "n": 42,
+        "rate": 0.1905,
+        "ci95": [
+          0.0998,
+          0.333
+        ]
+      },
+      "main": {
+        "k": 3,
+        "n": 42,
+        "rate": 0.0714,
+        "ci95": [
+          0.0246,
+          0.1901
+        ]
+      }
+    },
+    "G_おまかせ・見せて": {
+      "expected": "search",
+      "r11": {
+        "k": 19,
+        "n": 42,
+        "rate": 0.4524,
+        "ci95": [
+          0.3122,
+          0.6005
+        ]
+      },
+      "main": {
+        "k": 14,
+        "n": 42,
+        "rate": 0.3333,
+        "ci95": [
+          0.2101,
+          0.4845
+        ]
+      }
+    },
+    "H_品目未定・贈り物": {
+      "expected": "ask",
+      "r11": {
+        "k": 39,
+        "n": 39,
+        "rate": 1.0,
+        "ci95": [
+          0.9103,
+          1.0
+        ]
+      },
+      "main": {
+        "k": 39,
+        "n": 39,
+        "rate": 1.0,
+        "ci95": [
+          0.9103,
+          1.0
+        ]
+      }
+    },
+    "I_悩み・目的": {
+      "expected": "ask",
+      "r11": {
+        "k": 39,
+        "n": 39,
+        "rate": 1.0,
+        "ci95": [
+          0.9103,
+          1.0
+        ]
+      },
+      "main": {
+        "k": 34,
+        "n": 39,
+        "rate": 0.8718,
+        "ci95": [
+          0.7329,
+          0.944
+        ]
+      }
+    },
+    "J_品目だけ": {
+      "expected": "ask",
+      "r11": {
+        "k": 72,
+        "n": 72,
+        "rate": 1.0,
+        "ci95": [
+          0.9493,
+          1.0
+        ]
+      },
+      "main": {
+        "k": 72,
+        "n": 72,
+        "rate": 1.0,
+        "ci95": [
+          0.9493,
+          1.0
+        ]
+      }
+    }
+  },
+  "small_sample_power": {
+    "n_per_arm": 42,
+    "assumed_rates": {
+      "r11": 0.54,
+      "main": 0.2833
+    },
+    "power": 0.702
+  }
+}
